@@ -1,4 +1,4 @@
-import imageGen from "@/assets/gallery-1.png";
+import imageGenWorkflow from "@/assets/wf-image-gen-workflow.png.asset.json";
 import imageEdit from "@/assets/wf-image-edit-workflow.png.asset.json";
 import faceswapWorkflow from "@/assets/wf-faceswap-workflow.png.asset.json";
 import motion from "@/assets/wf-motion-after.mp4";
@@ -13,7 +13,7 @@ type Workflow = {
 };
 
 export const archiveWorkflows: Workflow[] = [
-  { id: "image-gen", title: "Image Generation", category: "Text to image", description: "Turn a prompt into your next character photo.", preview: { src: imageGen, kind: "image" } },
+  { id: "image-gen", title: "Image Generation", category: "Text to image", description: "Turn a prompt into your next character photo.", preview: { src: imageGenWorkflow.url, kind: "image" } },
   { id: "image-edit", title: "Image Edit", category: "Image to image", description: "Change outfits, settings and details without a reshoot.", preview: { src: imageEdit.url, kind: "image" } },
   { id: "faceswap", title: "Faceswap", category: "Face replacement", description: "A different face. The pose and scene stay the same.", preview: { src: faceswapWorkflow.url, kind: "image" } },
   { id: "carousel-gen", title: "Carousel Generation", category: "Photo sets", description: "One source portrait becomes a complete carousel.", preview: { src: carouselWorkflow.url, kind: "image" } },
