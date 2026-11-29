@@ -6,6 +6,7 @@ import sourcePhoto from "@/assets/content-archive/character-01.png.asset.json";
 import resultClip from "@/assets/wf-image-to-video-result.mp4.asset.json";
 import wfEditOutfitBefore from "@/assets/wf-edit-outfit-before.png";
 import wfEditOutfitAfter from "@/assets/wf-edit-outfit-after.png";
+import datasetGrid from "@/assets/wf-dataset-grid.png.asset.json";
 
 type Media = { src: string; kind: "image" | "video"; alt: string; label?: string };
 type Group = { group: string; items: Media[]; compare?: boolean };
@@ -70,7 +71,12 @@ const STEPS: Step[] = [
     id: "dataset-gen", label: "DATASET GEN",
     headline: "Build your character’s photo set.",
     body: "Create the angles, poses and expressions for your character’s training dataset.",
-    media: [],
+    media: [
+      {
+        group: "DATASET",
+        items: [img(datasetGrid.url, "Nine-photo training set generated for one character")],
+      },
+    ],
   },
 ];
 
