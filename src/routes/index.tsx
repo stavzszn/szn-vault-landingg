@@ -12,7 +12,7 @@ import { CharacterSection } from "@/components/landing/CharacterSection";
 import { VAULT_PRICING } from "@/lib/pricing";
 
 const description =
-  "SZNVAULT teaches you to build and monetize hyper-realistic AI influencers with step-by-step tutorials, 6+ ComfyUI workflows and lifetime updates.";
+  "SZNVAULT teaches you to build and monetize hyper-realistic AI influencers with step-by-step tutorials, 9+ ComfyUI workflows and lifetime updates.";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },

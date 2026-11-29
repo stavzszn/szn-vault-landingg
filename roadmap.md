@@ -17,3 +17,4 @@
 - [x] Add the fifth uploaded clip and optimize all site images and videos without changing image pixels or video dimensions.
 - [x] Keep the landing archive rows on disjoint photo sets and replace the character comparison clips with the new Source and Result uploads.
 
+- [x] Update pricing to €57 discounted from €97 and change the workflow count to more than 9.

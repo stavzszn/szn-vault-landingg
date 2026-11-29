@@ -1,6 +1,6 @@
 export const VAULT_PRICING = {
-  price: 77,
-  originalPrice: 149,
-  currency: "USD",
-  symbol: "$",
+  price: 57,
+  originalPrice: 97,
+  currency: "EUR",
+  symbol: "€",
 } as const;
