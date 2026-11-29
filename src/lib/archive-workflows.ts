@@ -5,6 +5,7 @@ import motionWorkflow from "@/assets/wf-motion-control-workflow.png.asset.json";
 import carouselWorkflow from "@/assets/wf-carousel-workflow.png.asset.json";
 import datasetWorkflow from "@/assets/wf-dataset-workflow.png.asset.json";
 import imageToVideoWorkflow from "@/assets/wf-image-to-video-workflow.png.asset.json";
+import genjutsuWorkflow from "@/assets/wf-genjutsu-workflow.png.asset.json";
 
 type Workflow = {
   id: string;
@@ -20,7 +21,7 @@ export const archiveWorkflows: Workflow[] = [
   { id: "faceswap", title: "Faceswap", category: "Face replacement", description: "A different face. The pose and scene stay the same.", preview: { src: faceswapWorkflow.url, kind: "image" } },
   { id: "carousel-gen", title: "Carousel Generation", category: "Photo sets", description: "One source portrait becomes a complete carousel.", preview: { src: carouselWorkflow.url, kind: "image" } },
   { id: "motion-control", title: "Motion Control", category: "Video to video", description: "Carry the movement into a new character video.", preview: { src: motionWorkflow.url, kind: "image" } },
-  { id: "genjutsu-motion", title: "Genjutsu Motion", category: "Reference motion", description: "Motion control from a single reference photo of a person." },
+  { id: "genjutsu-motion", title: "Genjutsu Motion", category: "Reference motion", description: "Motion control from a single reference photo of a person.", preview: { src: genjutsuWorkflow.url, kind: "image" } },
   { id: "image-to-video", title: "Image to Video", category: "Image to video", description: "Bring a still image into motion.", preview: { src: imageToVideoWorkflow.url, kind: "image" } },
   { id: "dataset-gen", title: "Dataset Generation", category: "Training sets", description: "Build a character set with varied poses and angles.", preview: { src: datasetWorkflow.url, kind: "image" } },
 ];
