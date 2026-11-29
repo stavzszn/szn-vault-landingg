@@ -3,7 +3,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import wfFaceBefore from "@/assets/wf-face-before.png";
 import wfFaceAfter from "@/assets/wf-face-after.png";
 import sourcePhoto from "@/assets/content-archive/character-01.png.asset.json";
-import resultClip from "@/assets/content-archive/clip-03.mp4.asset.json";
+import resultClip from "@/assets/wf-image-to-video-result.mp4.asset.json";
 import wfEditOutfitBefore from "@/assets/wf-edit-outfit-before.png";
 import wfEditOutfitAfter from "@/assets/wf-edit-outfit-after.png";
 
