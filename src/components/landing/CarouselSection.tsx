@@ -1,14 +1,30 @@
 import { Section } from "./Primitives";
-import wfCarouselBefore from "@/assets/wf-carousel-before.png";
-import { galleryPhotos } from "@/lib/archive-photos";
+import c1 from "@/assets/carousel-section/carousel-01.png.asset.json";
+import c2 from "@/assets/carousel-section/carousel-02.png.asset.json";
+import c3 from "@/assets/carousel-section/carousel-03.png.asset.json";
+import c4 from "@/assets/carousel-section/carousel-04.png.asset.json";
 
 const slides = [
-  { src: wfCarouselBefore, alt: "The single source photo used to generate the carousel", label: "Your photo" },
-  ...galleryPhotos.slice(0, 3).map((photo, i) => ({
-    src: photo.src,
-    alt: `Generated carousel slide ${i + 1} with the same character`,
-    label: `Slide ${i + 1}`,
-  })),
+  {
+    src: c1.url,
+    alt: "The single source photo: AI character in a light blue beanie and grey hoodie holding an ice cream cone on a city street",
+    label: "Your photo",
+  },
+  {
+    src: c2.url,
+    alt: "Generated carousel slide with the same character, closer selfie angle on the same street",
+    label: "Slide 1",
+  },
+  {
+    src: c3.url,
+    alt: "Generated carousel slide with the same character seen in profile, still holding the ice cream",
+    label: "Slide 2",
+  },
+  {
+    src: c4.url,
+    alt: "Generated carousel slide with the same character facing the camera and touching her beanie",
+    label: "Slide 3",
+  },
 ];
 
 export function CarouselSection() {
@@ -34,7 +50,7 @@ export function CarouselSection() {
               alt={slide.alt}
               loading="lazy"
               draggable={false}
-              className="aspect-[3/4] w-full rounded-2xl border border-nav-border object-cover"
+              className="aspect-[9/16] w-full rounded-2xl border border-nav-border object-cover"
             />
             <figcaption className="mt-2.5 text-[12px] font-semibold text-nav-muted">
               {slide.label}
