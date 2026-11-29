@@ -2,8 +2,8 @@ import { Section } from "./Primitives";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import wfFaceBefore from "@/assets/wf-face-before.png";
 import wfFaceAfter from "@/assets/wf-face-after.png";
-import wfCarouselBefore from "@/assets/wf-carousel-before.png";
-import wfCarouselAfter from "@/assets/wf-carousel-after.png";
+import sourcePhoto from "@/assets/content-archive/character-01.png.asset.json";
+import resultClip from "@/assets/content-archive/clip-03.mp4.asset.json";
 import wfEditOutfitBefore from "@/assets/wf-edit-outfit-before.png";
 import wfEditOutfitAfter from "@/assets/wf-edit-outfit-after.png";
 
@@ -18,6 +18,8 @@ type Step = {
 };
 const img = (src: string, alt: string, label?: string): Media =>
   label ? { src, kind: "image", alt, label } : { src, kind: "image", alt };
+const clip = (src: string, alt: string, label?: string): Media =>
+  label ? { src, kind: "video", alt, label } : { src, kind: "video", alt };
 const STEPS: Step[] = [
   {
     id: "faceswap", label: "FACESWAP",
@@ -35,12 +37,18 @@ const STEPS: Step[] = [
     ],
   },
   {
-    id: "carousel-gen", label: "CAROUSEL GEN",
-    headline: "One character. A complete carousel.",
-    body: "Turn a single character image into a set of photos for your next carousel.",
+    id: "image-to-video", label: "IMAGE TO VIDEO",
+    headline: "One photo. A moving clip.",
+    body: "Bring a still character photo to life — same face, same outfit, same scene.",
     media: [
-      { group: "SOURCE IMAGE", items: [img(wfCarouselBefore, "Source portrait for carousel generation")] },
-      { group: "GENERATED CAROUSEL", items: [img(wfCarouselAfter, "Generated four-panel carousel")] },
+      {
+        group: "PHOTO / CLIP",
+        compare: true,
+        items: [
+          img(sourcePhoto.url, "Photo before it was turned into a clip", "SOURCE"),
+          clip(resultClip.url, "Clip generated from the photo", "RESULT"),
+        ],
+      },
     ],
   },
   {
