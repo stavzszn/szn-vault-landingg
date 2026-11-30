@@ -1,5 +1,11 @@
 # Tasks
 
+- [x] Review the other SZN VAULT project's account, licence, Whop purchase, and licence email system.
+- [x] Confirm retaining the source system's existing account profile data.
+- [ ] Present the account-only import and reconnection checklist for approval before major changes.
+- [ ] Import approved account features without course content or admin pages (waiting for approval and the existing backend connection).
+- [ ] Verify signup, login, licence ownership, purchase handling, and licence email with the connected system.
+
 - [x] Match the tutorial video and card widths and gaps to the supplied references.
 - [x] Match the FAQ column width, question heights and spacing to the supplied reference.
 - [x] Verify both sections on desktop and mobile.
