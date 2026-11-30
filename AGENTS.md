@@ -17,3 +17,5 @@
 - Keep the archive photo collection separate from the workflow catalog using shared Tabs; show workflow cards with explicit example labels until real workflow screenshots are supplied.
 - Keep Content archive photos and clips in their own collection, independent of landing gallery photos, so archive replacements do not change other sections.
 - Use the shared workflow-preview color token for every archive workflow media frame so backgrounds remain consistent without per-item styling.
+- Keep account input validation in a browser-safe account rules module and test it independently of the shared backend, so licence compatibility can be checked without creating live accounts.
+- Reuse the existing connected account database without replaying source migrations, so importing account features cannot recreate content tables or disrupt the other app.

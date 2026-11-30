@@ -2,9 +2,11 @@
 
 - [x] Review the other SZN VAULT project's account, licence, Whop purchase, and licence email system.
 - [x] Confirm retaining the source system's existing account profile data.
-- [ ] Present the account-only import and reconnection checklist for approval before major changes.
-- [ ] Import approved account features without course content or admin pages (waiting for approval and the existing backend connection).
-- [ ] Verify signup, login, licence ownership, purchase handling, and licence email with the connected system.
+- [x] Present the account-only import and reconnection checklist for approval before major changes.
+- [x] Prepare and test compatible licence input and redemption rules without touching live accounts (nine account/pricing tests passed).
+- [ ] Import approved account features without course content or admin pages (waiting for the existing external account service connection).
+- [ ] Reconnect the active licence email sender to this project (waiting for email setup).
+- [ ] Verify signup, login, licence ownership, purchase handling, and licence email (waiting for the connection, sender setup, and an approved test purchase/account).
 
 - [x] Match the tutorial video and card widths and gaps to the supplied references.
 - [x] Match the FAQ column width, question heights and spacing to the supplied reference.
@@ -16,7 +18,7 @@
 - [x] Correct the phone hero spacing and balance its photo fan without changing desktop.
 - [x] Add and verify separate Content / Workflows archives with a sliding switch.
 - [x] Match the Workflows archive to the new reference with eight workflow cards, using existing examples where available.
-- [ ] Replace the eight Workflows archive card previews with the user's own screenshots (waiting for uploads).
+- [x] Replace the eight Workflows archive card previews with the user's own screenshots.
 - [x] Replace all Content archive photos with the ten uploaded images, keeping all ten accessible on phone and desktop.
 - [x] Add the nine extra uploaded photos to the Content archive, keeping the four-column desktop and two-column phone layout.
 - [x] Add the four uploaded video clips to the Content archive, playing muted in the grid and with controls in the viewer.
