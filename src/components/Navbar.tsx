@@ -1,4 +1,4 @@
-import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 
 const logoUrl = "/logo.png";
@@ -49,6 +49,13 @@ export function Navbar() {
           </div>
         </nav>
 
+        <div className="flex items-center gap-1.5 sm:gap-2">
+        <Link
+          to="/account"
+          className="rounded-full border border-nav-border px-2.5 py-2 text-[10px] font-bold tracking-[0.08em] text-nav-foreground transition-colors hover:bg-nav-pill sm:px-5 sm:py-2.5 sm:text-[12px]"
+        >
+          ACCOUNT
+        </Link>
         <a
           href="https://whop.com/checkout/plan_Bo8NofFDjnPco"
           target="_blank"
@@ -57,6 +64,7 @@ export function Navbar() {
         >
           GET ACCESS
         </a>
+        </div>
       </div>
     </header>
   );

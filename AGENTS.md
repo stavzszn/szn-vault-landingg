@@ -19,3 +19,4 @@
 - Use the shared workflow-preview color token for every archive workflow media frame so backgrounds remain consistent without per-item styling.
 - Keep account input validation in a browser-safe account rules module and test it independently of the shared backend, so licence compatibility can be checked without creating live accounts.
 - Reuse the existing connected account database without replaying source migrations, so importing account features cannot recreate content tables or disrupt the other app.
+- Licence-backed sign-up runs server-side (src/lib/account/signup.server.ts) with the admin client and the shared claim_license RPC; the browser never creates accounts, so keys stay single-use.
