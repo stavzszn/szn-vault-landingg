@@ -13,7 +13,7 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const { mode } = Route.useSearch();
   return (
-    <div className="min-h-screen bg-nav text-nav-foreground">
+    <div className="flex min-h-dvh flex-col bg-nav text-nav-foreground">
       <Navbar />
       <AuthPanel initialMode={mode ?? "signin"} />
     </div>

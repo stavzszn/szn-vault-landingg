@@ -224,8 +224,27 @@
 @utility animate-rise {
   animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+/* Sign-in panel motion */
+@keyframes auth-drift {
+  from { transform: scale(1.06) translate3d(0, 0, 0); }
+  to { transform: scale(1.14) translate3d(-1.5%, -2%, 0); }
+}
+@utility animate-auth-drift {
+  animation: auth-drift 20s ease-in-out infinite alternate;
+}
+@keyframes auth-halo {
+  0%, 100% { opacity: 0.3; transform: scale(0.96); }
+  50% { opacity: 0.65; transform: scale(1.03); }
+}
+@utility animate-auth-halo {
+  animation: auth-halo 7s ease-in-out infinite;
+}
+@utility auth-halo {
+  background-image: radial-gradient(closest-side, color-mix(in oklab, var(--clouded-pearl) 26%, transparent), transparent 72%);
+}
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee, .animate-marquee-reverse, .animate-rise { animation: none; }
+  .animate-marquee, .animate-marquee-reverse, .animate-rise, .animate-auth-drift, .animate-auth-halo { animation: none; }
+  .animate-in { animation: none; }
 }
 
 .character-comparison-range {

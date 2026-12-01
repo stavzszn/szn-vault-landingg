@@ -18,7 +18,7 @@ function Gate() {
   const router = useRouter();
   if (signedIn) return <Outlet />;
   return (
-    <div className="min-h-screen bg-nav text-nav-foreground">
+    <div className="flex min-h-dvh flex-col bg-nav text-nav-foreground">
       <Navbar />
       <AuthPanel afterAuth={() => void router.invalidate()} />
     </div>
