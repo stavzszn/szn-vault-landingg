@@ -1,12 +1,26 @@
-import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
+import { Outlet, createFileRoute, useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { Navbar } from "@/components/Navbar";
+import { AuthPanel } from "@/components/account/AuthPanel";
 
 export const Route = createFileRoute("/_authenticated")({
   staticData: { sitemap: "exclude-subtree" },
   ssr: false,
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
-    if (!data.user) throw redirect({ to: "/auth" });
+    return { signedIn: !!data.user };
   },
-  component: () => <Outlet />,
+  component: Gate,
 });
+
+function Gate() {
+  const { signedIn } = Route.useRouteContext();
+  const router = useRouter();
+  if (signedIn) return <Outlet />;
+  return (
+    <div className="min-h-screen bg-nav text-nav-foreground">
+      <Navbar />
+      <AuthPanel afterAuth={() => void router.invalidate()} />
+    </div>
+  );
+}

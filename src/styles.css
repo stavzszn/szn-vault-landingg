@@ -325,3 +325,10 @@
   footer > div > div:last-child > div.grid { max-width: 100%; gap: 20px; }
   footer > div > div:last-child > div:first-child:not(.grid) { display: none; }
 }
+
+/* Dotted halftone treatment for the sign-in artwork panel */
+@utility auth-dots {
+  mask-image: radial-gradient(circle, #000 1px, transparent 1.5px);
+  mask-size: 6px 6px;
+  filter: grayscale(1) contrast(1.3) brightness(0.8);
+}
