@@ -1,10 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, KeyRound, Mail, Ticket } from "lucide-react";
+import { ArrowRight, KeyRound, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { signUpWithLicence } from "@/lib/account/signup.functions";
-import { licenceSignupSchema } from "@/lib/account/licence-rules";
 import { cn } from "@/lib/utils";
 import artwork from "@/assets/landing-archive/photo-07.png.asset.json";
 
@@ -38,30 +35,41 @@ export function AuthPanel({ initialMode = "signin", afterAuth }: { initialMode?:
   const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [licenseKey, setLicenseKey] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
-  const signUp = useServerFn(signUpWithLicence);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     setBusy(true);
     try {
+      const cleanEmail = email.trim().toLowerCase();
       if (mode === "signup") {
-        const parsed = licenceSignupSchema.safeParse({ email, licenseKey, password });
-        if (!parsed.success) {
-          setError("Check your email, licence key (starts with SZN) and a password of at least 8 characters.");
+        if (password.length < 8) {
+          setError("Use a password of at least 8 characters.");
           return;
         }
-        const result = await signUp({ data: parsed.data });
-        if (!result.ok) {
-          setError(result.error);
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password,
+          options: { emailRedirectTo: `${window.location.origin}/account` },
+        });
+        if (signUpError) {
+          setError(signUpError.message);
           return;
         }
+        if (!data.session) {
+          setNotice("Check your inbox and confirm your email, then log in.");
+          setMode("signin");
+          return;
+        }
+        if (afterAuth) afterAuth();
+        else navigate({ to: "/account", replace: true });
+        return;
       }
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
       if (signInError) {
         setError("Wrong email or password.");
         return;
@@ -94,15 +102,15 @@ export function AuthPanel({ initialMode = "signin", afterAuth }: { initialMode?:
               <Field label="Email" icon={<Mail className="h-4 w-4" />} className="delay-300">
                 <input type="email" required autoComplete="email" placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
               </Field>
-              {mode === "signup" && (
-                <Field label="Licence key" icon={<Ticket className="h-4 w-4" />} className="delay-400">
-                  <input required placeholder="SZN…" value={licenseKey} onChange={(e) => setLicenseKey(e.target.value)} className={`${inputClass} uppercase`} />
-                </Field>
-              )}
-              <Field label="Password" icon={<KeyRound className="h-4 w-4" />} className={mode === "signup" ? "delay-500" : "delay-400"}>
+              <Field label="Password" icon={<KeyRound className="h-4 w-4" />} className="delay-400">
                 <input type="password" required autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
               </Field>
             </div>
+            {notice && !error && (
+              <p role="status" className={cn("mt-3 text-sm text-nav-foreground", enter, "slide-in-from-top-2 duration-300")}>
+                {notice}
+              </p>
+            )}
             {error && (
               <p role="alert" className={cn("mt-3 text-sm text-destructive", enter, "slide-in-from-top-2 duration-300")}>
                 {error}
@@ -122,13 +130,13 @@ export function AuthPanel({ initialMode = "signin", afterAuth }: { initialMode?:
             </button>
             <p className={cn("mt-3 text-center text-xs text-nav-muted", enter, "duration-500 delay-600")}>
               {mode === "signin" ? "Don't have an account? " : "Already have an account? "}
-              <button type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(null); }} className="font-semibold text-nav-foreground underline underline-offset-2">
+              <button type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(null); setNotice(null); }} className="font-semibold text-nav-foreground underline underline-offset-2">
                 {mode === "signin" ? "Sign up" : "Login"}
               </button>
             </p>
             {mode === "signup" && (
               <p className={cn("mt-4 text-center text-xs text-nav-muted", enter, "duration-500 delay-700")}>
-                Use the email you bought with and the licence key we sent you.
+                Use the same email you bought with on Whop to unlock full access.
               </p>
             )}
           </form>

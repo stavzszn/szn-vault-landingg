@@ -17,6 +17,5 @@
 - Keep the archive photo collection separate from the workflow catalog using shared Tabs; show workflow cards with explicit example labels until real workflow screenshots are supplied.
 - Keep Content archive photos and clips in their own collection, independent of landing gallery photos, so archive replacements do not change other sections.
 - Use the shared workflow-preview color token for every archive workflow media frame so backgrounds remain consistent without per-item styling.
-- Keep account input validation in a browser-safe account rules module and test it independently of the shared backend, so licence compatibility can be checked without creating live accounts.
 - Reuse the existing connected account database without replaying source migrations, so importing account features cannot recreate content tables or disrupt the other app.
-- Licence-backed sign-up runs server-side (src/lib/account/signup.server.ts) with the admin client and the shared claim_license RPC; the browser never creates accounts, so keys stay single-use.
+- Access is per purchase email: the Whop webhook (src/routes/api/public/webhooks/whop.ts) records a row in the shared licenses table (hidden internal key, whop_order_id = membership id); access needs a confirmed email matching an active row, checked server-side, so the other SZN VAULT app keeps working without schema changes.

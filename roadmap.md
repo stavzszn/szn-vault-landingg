@@ -4,8 +4,8 @@
 - [x] Confirm retaining the source system's existing account profile data.
 - [x] Present the account-only import and reconnection checklist for approval before major changes.
 - [x] Prepare and test compatible licence input and redemption rules without touching live accounts (nine account/pricing tests passed).
-- [ ] Import approved account features without course content or admin pages (waiting for the existing external account service connection).
-- [ ] Reconnect the active licence email sender to this project (waiting for email setup).
+- [x] Switch to email-based access: Whop purchase grants access to the buyer email; sign-up is email + password.
+- [ ] Add WHOP_WEBHOOK_SECRET and point Whop at the published webhook (waiting on user).
 - [ ] Verify signup, login, licence ownership, purchase handling, and licence email (waiting for the connection, sender setup, and an approved test purchase/account).
 
 - [x] Match the tutorial video and card widths and gaps to the supplied references.

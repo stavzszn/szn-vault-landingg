@@ -1,6 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { getMyAccess } from "@/lib/account/access.functions";
+import { VAULT_PRICING } from "@/lib/pricing";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
@@ -13,20 +16,8 @@ export const Route = createFileRoute("/_authenticated/account")({
 function AccountPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data, isLoading } = useQuery({
-    queryKey: ["account"],
-    queryFn: async () => {
-      const { data: userData } = await supabase.auth.getUser();
-      const user = userData.user;
-      if (!user) return null;
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("email, created_at, license_id")
-        .eq("id", user.id)
-        .maybeSingle();
-      return { email: user.email ?? profile?.email ?? "", since: profile?.created_at ?? user.created_at, hasLicence: !!profile?.license_id };
-    },
-  });
+  const fetchAccess = useServerFn(getMyAccess);
+  const { data, isLoading } = useQuery({ queryKey: ["account", "access"], queryFn: () => fetchAccess() });
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -50,17 +41,23 @@ function AccountPage() {
                 <dd className="mt-1 break-all text-lg font-semibold">{data?.email}</dd>
               </div>
               <div>
-                <dt className="text-xs font-bold tracking-[0.14em] text-nav-muted">LICENCE</dt>
-                <dd className="mt-1 text-lg font-semibold">{data?.hasLicence ? "Active" : "No licence linked"}</dd>
+                <dt className="text-xs font-bold tracking-[0.14em] text-nav-muted">ACCESS</dt>
+                <dd className="mt-1 text-lg font-semibold">{data?.hasAccess ? "Full access" : "Basic"}</dd>
               </div>
-              {data?.since && (
-                <div>
-                  <dt className="text-xs font-bold tracking-[0.14em] text-nav-muted">MEMBER SINCE</dt>
-                  <dd className="mt-1 text-lg font-semibold">{new Date(data.since).toLocaleDateString()}</dd>
-                </div>
-              )}
             </dl>
           )}
+          {!isLoading && (data?.hasAccess ? (
+            <div className="mt-8 rounded-2xl bg-nav-pill p-6 text-center">
+              <p className="font-semibold">You have access to everything.</p>
+              <a href="https://discord.gg/MkHv3SSGZ3" target="_blank" rel="noreferrer" className="mt-4 inline-block rounded-full bg-nav-foreground px-6 py-2.5 text-sm font-bold text-nav">JOIN DISCORD</a>
+            </div>
+          ) : (
+            <div className="mt-8 rounded-2xl bg-nav-pill p-6 text-center">
+              <p className="font-semibold">This email doesn't have access yet.</p>
+              <p className="mt-2 text-sm text-nav-muted">Buy with this same email on Whop and your access unlocks automatically. If you just signed up, confirm your email first.</p>
+              <a href="https://whop.com/checkout/plan_Bo8NofFDjnPco" target="_blank" rel="noreferrer" className="mt-4 inline-block rounded-full bg-nav-foreground px-6 py-2.5 text-sm font-bold text-nav">GET ACCESS — {VAULT_PRICING.symbol}{VAULT_PRICING.price}</a>
+            </div>
+          ))}
           <button
             onClick={signOut}
             className="mt-10 w-full rounded-full border border-nav-border py-3 text-sm font-bold tracking-[0.08em] transition-colors hover:bg-nav-pill"
