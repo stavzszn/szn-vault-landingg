@@ -35,6 +35,7 @@ export function AuthPanel({ initialMode = "signin", afterAuth }: { initialMode?:
   const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -45,10 +46,23 @@ export function AuthPanel({ initialMode = "signin", afterAuth }: { initialMode?:
     setError(null);
     setBusy(true);
     try {
+      // Strict allow-list validation: blocks control characters, line breaks (log injection) and markup.
       const cleanEmail = email.trim().toLowerCase();
+      if (cleanEmail.length > 254 || !/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(cleanEmail)) {
+        setError("Enter a valid email address.");
+        return;
+      }
+      if (password.length > 128 || /[\u0000-\u001f\u007f]/.test(password)) {
+        setError("Password contains characters that aren't allowed.");
+        return;
+      }
       if (mode === "signup") {
         if (password.length < 8) {
           setError("Use a password of at least 8 characters.");
+          return;
+        }
+        if (password !== confirm) {
+          setError("The passwords don't match.");
           return;
         }
         const { data, error: signUpError } = await supabase.auth.signUp({
@@ -100,11 +114,16 @@ export function AuthPanel({ initialMode = "signin", afterAuth }: { initialMode?:
             <p className={cn("mb-6 text-center text-sm font-extrabold tracking-[0.18em]", enter, "duration-700 delay-200")}>SZNVAULT</p>
             <div className="space-y-4">
               <Field label="Email" icon={<Mail className="h-4 w-4" />} className="delay-300">
-                <input type="email" required autoComplete="email" placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
+                <input type="email" required autoComplete="email" maxLength={254} placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
               </Field>
               <Field label="Password" icon={<KeyRound className="h-4 w-4" />} className="delay-400">
-                <input type="password" required autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+                <input type="password" required autoComplete={mode === "signup" ? "new-password" : "current-password"} maxLength={128} placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
               </Field>
+              {mode === "signup" && (
+                <Field label="Confirm password" icon={<KeyRound className="h-4 w-4" />} className="delay-500">
+                  <input type="password" required maxLength={128} autoComplete="new-password" placeholder="Repeat your password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputClass} />
+                </Field>
+              )}
             </div>
             {notice && !error && (
               <p role="status" className={cn("mt-3 text-sm text-nav-foreground", enter, "slide-in-from-top-2 duration-300")}>
