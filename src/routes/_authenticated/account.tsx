@@ -47,12 +47,12 @@ function AccountPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { tab = "home" } = Route.useSearch();
-  const active = TABS.find((t) => t.id === tab) ?? TABS[0];
+  const active = TABS.find((t) => t.id === tab) ?? TABS[0]!;
   const fetchAccess = useServerFn(getMyAccess);
   const { data, isLoading } = useQuery({ queryKey: ["account", "access"], queryFn: () => fetchAccess() });
   const email = data?.email ?? "";
   const raw = email.split("@")[0]?.replace(/[^a-zA-Z]/g, "") ?? "";
-  const name = raw ? raw[0].toUpperCase() + raw.slice(1) : "there";
+  const name = raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "there";
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -67,7 +67,7 @@ function AccountPage() {
       <main className="mx-auto max-w-[1400px] px-5 py-14 sm:px-[52px]">
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-nav-foreground text-xl font-bold text-nav">{name[0]}</span>
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-nav-foreground text-xl font-bold text-nav">{name.charAt(0)}</span>
             <h1 className="truncate text-4xl font-extrabold tracking-tight sm:text-6xl">Hi, {name}.</h1>
           </div>
           <button onClick={signOut} className="shrink-0 text-sm text-nav-muted underline underline-offset-4 hover:text-nav-foreground">Sign out</button>
