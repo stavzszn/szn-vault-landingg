@@ -1,4 +1,5 @@
 import * as React from 'react'
+import type { TemplateEntry } from './registry'
 
 import {
   Body,
@@ -60,6 +61,18 @@ export const SignupEmail = ({
     </Body>
   </Html>
 )
+
+export const template = {
+  component: SignupEmail,
+  subject: 'Confirm your SZNVAULT account',
+  displayName: 'Confirm signup',
+  previewData: {
+    siteName: 'SZNVAULT',
+    siteUrl: 'https://sznvault.com',
+    recipient: 'buyer@example.test',
+    confirmationUrl: 'https://sznvault.com/account',
+  },
+} satisfies TemplateEntry
 
 export default SignupEmail
 

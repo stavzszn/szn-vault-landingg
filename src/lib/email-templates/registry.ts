@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { template as accessGrantedTemplate } from './access-granted'
+import { template as signupTemplate } from './signup'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -20,6 +21,5 @@ export interface TemplateEntry {
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'access-granted': accessGrantedTemplate,
-  // Add templates here as they are created, e.g.:
-  // 'welcome': welcomeTemplate,
+  'signup': signupTemplate,
 }

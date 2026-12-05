@@ -1,7 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, KeyRound, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { signUpAccount } from "@/lib/account/auth.functions";
 import { cn } from "@/lib/utils";
 import artwork from "@/assets/landing-archive/photo-07.png.asset.json";
 
@@ -40,6 +42,7 @@ export function AuthPanel({ initialMode = "signin", afterAuth }: { initialMode?:
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
+  const requestSignUp = useServerFn(signUpAccount);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -65,22 +68,13 @@ export function AuthPanel({ initialMode = "signin", afterAuth }: { initialMode?:
           setError("The passwords don't match.");
           return;
         }
-        const { data, error: signUpError } = await supabase.auth.signUp({
-          email: cleanEmail,
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/account` },
-        });
-        if (signUpError) {
-          setError(signUpError.message);
+        const result = await requestSignUp({ data: { email: cleanEmail, password } });
+        if (!result.ok) {
+          setError(result.error);
           return;
         }
-        if (!data.session) {
-          setNotice("Check your inbox and confirm your email, then log in.");
-          setMode("signin");
-          return;
-        }
-        if (afterAuth) afterAuth();
-        else navigate({ to: "/account", replace: true });
+        setNotice("Check your inbox for your SZNVAULT confirmation email, then log in.");
+        setMode("signin");
         return;
       }
       const { error: signInError } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
