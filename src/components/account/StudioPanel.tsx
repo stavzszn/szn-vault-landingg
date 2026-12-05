@@ -16,7 +16,7 @@ export function StudioPanel({ kind, title }: { kind: "prompt-studio" | "caption-
       srcDoc={data}
       title={title}
       sandbox="allow-scripts allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox allow-same-origin"
-      className="h-[calc(100dvh-15rem)] min-h-[560px] w-full rounded-2xl border border-border bg-card"
+      className="h-[calc(100dvh-10.5rem)] min-h-[640px] w-full rounded-2xl border border-border bg-card"
     />
   );
 }

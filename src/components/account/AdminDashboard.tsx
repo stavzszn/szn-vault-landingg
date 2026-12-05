@@ -154,7 +154,8 @@ export function AdminDashboard() {
   if (!isAdmin) {
     return (
       <div className="p-4 sm:p-8">
-        <PageHeader title="Admin" subtitle="You don't have access to this area." />
+        <PageHeader title="Admin" />
+        <p className="mt-4 text-sm text-muted-foreground">You don't have access to this area.</p>
         <button
           onClick={signOut}
           className="mt-6 rounded-full border border-border px-4 py-2 text-sm"
@@ -167,7 +168,7 @@ export function AdminDashboard() {
 
   return (
     <div>
-      <PageHeader title="Admin" subtitle="Add and edit your site content." />
+      <PageHeader title="Admin" />
       <div className="flex flex-col gap-3 border-b border-border px-4 py-4 sm:px-6 md:flex-row md:items-center md:justify-between md:px-8">
         <div className="flex max-w-full gap-2 overflow-x-auto pb-1">
           {tabs.map((t) => (

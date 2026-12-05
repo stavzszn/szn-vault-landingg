@@ -378,6 +378,17 @@
   footer > div > div:last-child > div:first-child:not(.grid) { display: none; }
 }
 
+/* Native number spinners look like stray controls; keep the field, drop the arrows */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 /* Dotted halftone treatment for the sign-in artwork panel */
 @utility auth-dots {
   mask-image: radial-gradient(circle, #000 1px, transparent 1.5px);

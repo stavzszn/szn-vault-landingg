@@ -81,10 +81,7 @@ export function WorkflowsPanel() {
 
   return (
     <div>
-      <PageHeader
-        title="Workflows"
-        subtitle="Drop these JSON graphs straight into ComfyUI."
-      />
+      <PageHeader title="Workflows" />
       <div className="grid gap-4 p-4 sm:p-6 md:grid-cols-2 md:p-8 xl:grid-cols-3">
         {workflows.map((w: Workflow) => (
           <div

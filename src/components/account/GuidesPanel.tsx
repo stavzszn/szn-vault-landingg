@@ -12,7 +12,7 @@ export function GuidesPanel() {
   const { data = [], isLoading } = useQuery(guidesQuery);
   return (
     <div>
-      <PageHeader title="Guides" subtitle="Step-by-step guides for members." />
+      <PageHeader title="Guides" />
       <div className="p-4 sm:p-6 md:p-8">
         {!isLoading && data.length === 0 ? (
           <div className="rounded-2xl border border-border bg-card p-8 text-center">
