@@ -85,7 +85,11 @@ export function AuthPanel({ initialMode = "signin", afterAuth }: { initialMode?:
       }
       const { error: signInError } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
       if (signInError) {
-        setError("Wrong email or password.");
+        setError(
+          signInError.code === "email_not_confirmed"
+            ? "Please confirm your email first — check your inbox and spam folder."
+            : "Wrong email or password.",
+        );
         return;
       }
       if (afterAuth) afterAuth();
