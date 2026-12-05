@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { BookOpen, Captions, GraduationCap, House, LibraryBig, Lock, ShieldCheck, WandSparkles, Workflow, type LucideIcon } from "lucide-react";
+import { Captions, GraduationCap, House, Lock, WandSparkles, Workflow, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyAccess } from "@/lib/account/access.functions";
 import { canOpenDashboardTab, type DashboardTab } from "@/lib/account/dashboard-rules";
@@ -19,8 +19,6 @@ const TABS: { id: DashboardTab; label: string; icon: LucideIcon }[] = [
   { id: "home", label: "Home", icon: House },
   { id: "course", label: "Course", icon: GraduationCap },
   { id: "workflows", label: "Workflows", icon: Workflow },
-  { id: "prompts", label: "Prompt Library", icon: LibraryBig },
-  { id: "guides", label: "Guides", icon: BookOpen },
   { id: "prompt-studio", label: "Prompt Studio", icon: WandSparkles },
   { id: "caption-studio", label: "Caption Studio", icon: Captions },
 ];
@@ -62,7 +60,7 @@ function AccountPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { tab = "home" } = Route.useSearch();
-  const active = TABS.find((item) => item.id === tab) ?? TABS[0]!;
+  const active = TABS.find((item) => item.id === tab) ?? { id: "home" as const, label: "Home", icon: House };
   const fetchAccess = useServerFn(getMyAccess);
   const { data, isLoading } = useQuery({ queryKey: ["account", "access"], queryFn: () => fetchAccess() });
   const email = data?.email ?? "";
@@ -104,12 +102,6 @@ function AccountPage() {
               {item.label}
             </Link>
           ))}
-          {data?.isAdmin && (
-            <Link to="/admin" className="-mb-px flex shrink-0 items-center gap-2 border-b-2 border-transparent px-3 py-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-              <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
-              Admin
-            </Link>
-          )}
         </nav>
 
         <div className="mt-8">
