@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { Section, Heading, Sub, useCompact } from "./Primitives";
-import HERO_VIDEO from "@/assets/hero-video.mp4";
 import review1 from "@/assets/review-1.png";
 import review2 from "@/assets/review-2.png";
 import review3 from "@/assets/review-3.png";
@@ -14,25 +13,6 @@ const reviews = [
   { src: review4, alt: "User review" },
   { src: review5, alt: "User review" },
 ];
-
-// 👇 Paste your YouTube link here (watch, youtu.be or shorts links all work)
-const YOUTUBE_URL = "";
-
-function getYouTubeEmbed(url: string): string | null {
-  if (!url) return null;
-  const patterns = [
-    /(?:youtube\.com\/watch\?(?:.*&)?v=)([\w-]{11})/,
-    /(?:youtu\.be\/)([\w-]{11})/,
-    /(?:youtube\.com\/shorts\/)([\w-]{11})/,
-    /(?:youtube\.com\/embed\/)([\w-]{11})/,
-  ];
-  for (const p of patterns) {
-    const m = url.match(p);
-    if (m) return `https://www.youtube.com/embed/${m[1]}`;
-  }
-  return null;
-}
-
 
 export function Testimonials() {
   const [active, setActive] = useState(0);
@@ -110,36 +90,6 @@ export function Tutorials() {
     <Section id="tutorials" className="py-12! sm:py-14!">
       <div className="mx-auto w-full max-w-5xl">
       <Heading>Everything in one place</Heading>
-      {(() => {
-        const embed = getYouTubeEmbed(YOUTUBE_URL);
-        return (
-          <div className="mx-auto mt-8 w-full overflow-hidden rounded-2xl border border-nav-border bg-nav-pill">
-            {embed ? (
-              <div className="aspect-video w-full">
-                <iframe
-                  src={embed}
-                  title="Tutorial video"
-                  className="h-full w-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              </div>
-            ) : (
-              <div className="aspect-video w-full">
-                <video
-                  src={HERO_VIDEO}
-                  title="Everything in one place"
-                  className="h-full w-full object-cover"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                />
-              </div>
-            )}
-          </div>
-        );
-      })()}
       <BentoGrid />
       </div>
     </Section>
