@@ -109,10 +109,9 @@ function AccountPage() {
             <p className="text-muted-foreground">Loading…</p>
           ) : active.id === "home" ? (
             <div className="grid gap-5 md:grid-cols-3">
-              <Card title="Membership" badge={<span className={cn("rounded-full px-3 py-1 text-xs font-bold", data?.hasAccess ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground")}>{data?.hasAccess ? "Active" : "Basic"}</span>}>
-                <p className="mt-2 flex items-end gap-2"><span className="text-7xl font-extrabold tracking-tight">{VAULT_PRICING.symbol}{VAULT_PRICING.price}</span><span className="mb-2 text-sm text-muted-foreground">one-time</span></p>
-                <p className="mt-3 text-sm text-muted-foreground">{data?.hasAccess ? "Lifetime access to every workflow and update." : "Buy with this same email to unlock everything."}</p>
-                {!data?.hasAccess && <a href={CHECKOUT} target="_blank" rel="noreferrer" className={cn(btn, "mt-6 bg-primary text-primary-foreground")}>GET ACCESS</a>}
+              <Card title="Membership">
+                <p className="mt-2 text-4xl font-extrabold tracking-tight">{data?.hasAccess ? "Active" : "Not active"}</p>
+                {!data?.hasAccess && <a href={CHECKOUT} target="_blank" rel="noreferrer" className={cn(btn, "mt-6 self-start bg-primary text-primary-foreground")}>GET ACCESS</a>}
               </Card>
               <Card title="Discord">
                 <p className="text-sm text-muted-foreground">Join our server to get help, share results and hear about new workflows first.</p>
