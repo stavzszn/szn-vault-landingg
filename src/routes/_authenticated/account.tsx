@@ -87,7 +87,7 @@ function AccountPage() {
           <button onClick={signOut} className="shrink-0 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">Sign out</button>
         </div>
 
-        <nav className="mt-10 flex gap-1 overflow-x-auto border-b border-border" aria-label="Account sections">
+        <nav className="mt-10 flex gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-border" aria-label="Account sections">
           {TABS.map((item) => (
             <Link
               key={item.id}
