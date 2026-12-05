@@ -59,13 +59,13 @@ export const workflowFilesQuery = {
 };
 
 export async function workflowDownloadUrl(path: string): Promise<string> {
-  const { data, error } = await supabase.storage.from(WORKFLOW_BUCKET).createSignedUrl(path, 60, { download: path.split("/").pop() ?? true });
+  const { data, error } = await supabase.storage.from(WORKFLOW_BUCKET).createSignedUrl(path, 10, { download: path.split("/").pop() ?? true });
   if (error) throw error;
   return data.signedUrl;
 }
 
 export async function guideFileUrl(path: string): Promise<string> {
-  const { data, error } = await supabase.storage.from(GUIDE_BUCKET).createSignedUrl(path, 60);
+  const { data, error } = await supabase.storage.from(GUIDE_BUCKET).createSignedUrl(path, 10);
   if (error) throw error;
   return data.signedUrl;
 }
@@ -73,7 +73,7 @@ export async function guideFileUrl(path: string): Promise<string> {
 export async function promptImageSrc(value: string): Promise<string | null> {
   if (!value) return null;
   if (/^https?:/i.test(value)) return value;
-  const { data } = await supabase.storage.from(PROMPT_IMAGE_BUCKET).createSignedUrl(value, 60 * 60);
+  const { data } = await supabase.storage.from(PROMPT_IMAGE_BUCKET).createSignedUrl(value, 300);
   return data?.signedUrl ?? null;
 }
 
@@ -95,7 +95,7 @@ export const promptsQuery = {
     const paths = rows.map((row) => row.image_url).filter((url): url is string => !!url && !/^https?:/i.test(url));
     const signed = new Map<string, string>();
     if (paths.length) {
-      const { data: urls } = await supabase.storage.from(PROMPT_IMAGE_BUCKET).createSignedUrls(paths, 60 * 60);
+      const { data: urls } = await supabase.storage.from(PROMPT_IMAGE_BUCKET).createSignedUrls(paths, 300);
       for (const url of urls ?? []) if (url.path && url.signedUrl) signed.set(url.path, url.signedUrl);
     }
     return rows.map((row) => ({

@@ -22,12 +22,17 @@ export async function grantAccess(email: string, purchaseId: string): Promise<bo
   throw new Error("Could not record access");
 }
 
+/** Escapes LIKE wildcards so an email only matches itself (case-insensitively). */
+export function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
 /** Whether a signed-in, email-confirmed user has access; links unclaimed purchases to them. */
 export async function resolveAccess(userId: string, email: string | undefined, confirmed: boolean): Promise<boolean> {
   const { data: role } = await supabaseAdmin.from("user_roles").select("id").eq("user_id", userId).eq("role", "admin").maybeSingle();
   if (role) return true;
   if (!email || !confirmed) return false;
-  const { data: rows } = await supabaseAdmin.from("licenses").select("id, claimed_by").ilike("email", email).eq("status", "active");
+  const { data: rows } = await supabaseAdmin.from("licenses").select("id, claimed_by").ilike("email", escapeLike(email)).eq("status", "active");
   if (!rows?.length) return false;
   const unclaimed = rows.filter((r) => !r.claimed_by).map((r) => r.id);
   if (unclaimed.length) {

@@ -23,7 +23,7 @@ export const grantManualAccess = createServerFn({ method: "POST" })
     const { data: existing } = await supabaseAdmin
       .from("licenses")
       .select("id")
-      .ilike("email", data.email)
+      .ilike("email", (await import("./access.server")).escapeLike(data.email))
       .eq("status", "active")
       .limit(1);
     if (existing?.length) return { granted: false, emailed: false };
