@@ -173,6 +173,39 @@
   }
 }
 
+/* Member and admin dashboards reuse the site's Midnight Mist palette. */
+.dashboard-theme {
+  --background: var(--nav);
+  --foreground: var(--nav-foreground);
+  --card: var(--nav-pill);
+  --card-foreground: var(--nav-foreground);
+  --popover: var(--nav-pill);
+  --popover-foreground: var(--nav-foreground);
+  --primary: var(--nav-foreground);
+  --primary-foreground: var(--nav);
+  --secondary: var(--nav-pill-active);
+  --secondary-foreground: var(--nav-foreground);
+  --muted: var(--nav-pill-active);
+  --muted-foreground: var(--nav-muted);
+  --accent: var(--nav-pill-active);
+  --accent-foreground: var(--nav-foreground);
+  --border: var(--nav-border);
+  --input: var(--nav-border);
+  --ring: var(--nav-muted);
+  --sidebar: var(--nav);
+  --sidebar-foreground: var(--nav-foreground);
+  --sidebar-primary: var(--nav-foreground);
+  --sidebar-primary-foreground: var(--nav);
+  --sidebar-accent: var(--nav-pill-active);
+  --sidebar-accent-foreground: var(--nav-foreground);
+  --sidebar-border: var(--nav-border);
+  --sidebar-ring: var(--nav-muted);
+}
+.dashboard-theme select option {
+  background: var(--nav-pill);
+  color: var(--nav-foreground);
+}
+
 @utility glow-soft {
   background-image: var(--glow-soft);
 }

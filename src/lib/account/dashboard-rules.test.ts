@@ -1,28 +1,27 @@
-import { describe, expect, it } from "vitest";
+import { test } from "node:test";
+import { strict as assert } from "node:assert";
 import { canOpenAdminArea, canOpenDashboardTab } from "./dashboard-rules";
 
-describe("dashboard access rules", () => {
-  it("opens the course for a purchaser", () => {
-    expect(canOpenDashboardTab("course", true)).toBe(true);
-  });
+test("a purchaser can open the course", () => {
+  assert.equal(canOpenDashboardTab("course", true), true);
+});
 
-  it("locks the course for a basic account", () => {
-    expect(canOpenDashboardTab("course", false)).toBe(false);
-  });
+test("a basic account cannot open the course", () => {
+  assert.equal(canOpenDashboardTab("course", false), false);
+});
 
-  it("keeps the home tab available to a basic account", () => {
-    expect(canOpenDashboardTab("home", false)).toBe(true);
-  });
+test("a basic account can open the home tab", () => {
+  assert.equal(canOpenDashboardTab("home", false), true);
+});
 
-  it("allows an admin into the admin area", () => {
-    expect(canOpenAdminArea("admin")).toBe(true);
-  });
+test("an admin can open the admin area", () => {
+  assert.equal(canOpenAdminArea("admin"), true);
+});
 
-  it("keeps an ordinary user out of the admin area", () => {
-    expect(canOpenAdminArea("user")).toBe(false);
-  });
+test("an ordinary user cannot open the admin area", () => {
+  assert.equal(canOpenAdminArea("user"), false);
+});
 
-  it("keeps a missing role out of the admin area", () => {
-    expect(canOpenAdminArea(null)).toBe(false);
-  });
+test("a missing role cannot open the admin area", () => {
+  assert.equal(canOpenAdminArea(null), false);
 });

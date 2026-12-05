@@ -7,9 +7,9 @@
 - [x] Switch to email-based access: Whop purchase grants access to the buyer email; sign-up is email + password.
 - [ ] Add WHOP_WEBHOOK_SECRET and point Whop at the published webhook (waiting on user).
 - [ ] Verify signup, login, licence ownership, purchase handling, and licence email (waiting for the connection, sender setup, and an approved test purchase/account).
-- [ ] Import the old member dashboard content and its account security protections into the new account experience.
-- [ ] Import the old admin area with server-verified admin role protections.
-- [ ] Verify imported member content and access controls without disrupting the shared account database.
+- [x] Import the old member dashboard content and its account security protections into the new account experience.
+- [x] Import the old admin area with server-verified admin role protections.
+- [x] Verify imported content, anonymous-access blocking, and access rules; signed-in browser verification is unavailable for the externally managed auth backend.
 
 - [x] Match the tutorial video and card widths and gaps to the supplied references.
 - [x] Match the FAQ column width, question heights and spacing to the supplied reference.

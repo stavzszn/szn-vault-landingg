@@ -897,7 +897,7 @@ function AccessAdmin() {
       if (result.granted) setEmail("");
       queryClient.invalidateQueries({ queryKey: ["licenses"] });
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Could not create licence");
+      alert(e instanceof Error ? e.message : "Could not grant access");
     }
     setBusy(false);
   }
@@ -956,7 +956,7 @@ function AccessAdmin() {
               {!isLoading && rows.length === 0 && (
                 <tr>
                   <td className="py-3 text-muted-foreground" colSpan={3}>
-                    No licence keys yet.
+                    No access records yet.
                   </td>
                 </tr>
               )}

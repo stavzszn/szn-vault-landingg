@@ -56,7 +56,7 @@ function Card({ title, badge, children }: { title: string; badge?: React.ReactNo
   );
 }
 
-const btn = "inline-flex h-11 items-center justify-center rounded-full px-6 text-sm font-bold tracking-[0        em] transition-opacity hover:opacity-85";
+const btn = "inline-flex h-11 items-center justify-center rounded-full px-6 text-sm font-bold tracking-[0.06em] transition-opacity hover:opacity-85";
 
 function AccountPage() {
   const navigate = useNavigate();
