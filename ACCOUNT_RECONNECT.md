@@ -1,7 +1,7 @@
 # Account-only import: reconnection checklist
 
 Approved source: SZN VAULT (`864f4c2f-86ef-474e-b84b-ca056181c50f`).
-The public landing page and archive are unchanged. No source course, workflows, prompt library, guides, studios, sidebar, or admin pages have been imported.
+The public landing page and archive are unchanged. The member course, workflows, prompt library, guides, Prompt Studio, Caption Studio, and admin area now reuse the shared content tables and private storage. No source migrations were replayed.
 
 ## 1. Connect the existing account service
 
@@ -46,4 +46,4 @@ Do not point Whop at these URLs yet. First implement and publish, verify the int
 
 ## Status
 
-Source inspection and approval are complete. Compatible licence validation and focused tests are prepared. Account pages, live licence redemption, Whop purchase processing, and licence email integration are blocked on connecting the shared account service. End-to-end testing also needs an approved test account/purchase and the sender association.
+The shared account service and member/admin dashboard are connected. Email-based purchase access, the signed Whop webhook, and access email are implemented. Anonymous account/admin protection and access-rule tests pass; signed-in browser verification still requires the user to log in because this externally managed auth backend cannot mint a sandbox session. Live Whop cutover still requires publishing and pointing Whop at the callback.
