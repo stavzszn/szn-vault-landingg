@@ -8,6 +8,7 @@
 - [ ] Add WHOP_WEBHOOK_SECRET and point Whop at the published webhook (waiting on user).
 - [ ] Verify signup, login, licence ownership, purchase handling, and licence email (waiting for the connection, sender setup, and an approved test purchase/account).
 - [ ] Import the old member dashboard content and its account security protections into the new account experience.
+- [ ] Import the old admin area with server-verified admin role protections.
 - [ ] Verify imported member content and access controls without disrupting the shared account database.
 
 - [x] Match the tutorial video and card widths and gaps to the supplied references.

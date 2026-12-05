@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head><script>(function(){window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll("input,textarea,form").forEach(function(el){el.setAttribute("autocomplete","off")})});})();</script><script>(function(){var m={};var st={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:st,configurable:true});Object.defineProperty(window,"sessionStorage",{value:st,configurable:true})}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#1a1a1f;--bg-secondary:#212126;--card-bg:rgba(255,255,255,0.03);--card-border:rgba(255,255,255,0.09);--text:#f5f5f5;--text-muted:#a0a0a6;--text-dim:#6e6e75;--accent:#c9c8cf;--accent-bright:#e6e5ea;--accent-dim:#8f8e96;--teal:#c9c8cf;--teal-light:#e6e5ea;--rose:#c9c8cf;--rose-light:#dcdbe1;--violet:#a5a4ac;--violet-light:#c2c1c9;--success:#3ab06b;--error:#d94f4f;--warn:#d98c32;--radius:14px;--radius-sm:10px;--nav-h:56px;--font-mono:'JetBrains Mono',monospace;--font-body:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+[data-theme="light"]{--bg:#f6f5f7;--bg-secondary:#eceaef;--card-bg:rgba(0,0,0,0.03);--card-border:rgba(0,0,0,0.09);--text:#1a1a1f;--text-muted:#66646b;--text-dim:#9b99a1;--accent:#55535c;--accent-bright:#3d3b44;--accent-dim:#6e6c75;--teal:#55535c;--teal-light:#3d3b44;--rose:#55535c;--violet:#6e6c75}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.55;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.02;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.grid-bg{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(var(--card-border) 1px,transparent 1px),linear-gradient(90deg,var(--card-border) 1px,transparent 1px);background-size:60px 60px;opacity:0.25}
+.top-nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid var(--card-border);display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:100;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.nav-logo{font-family:var(--font-mono);font-weight:800;font-size:1.05rem;color:var(--text);letter-spacing:-0.02em;display:flex;align-items:center;gap:11px}
+.nav-logo .logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-bright));display:flex;align-items:center;justify-content:center;font-size:0.95rem;font-weight:800;color:#111;box-shadow:0 2px 12px rgba(212,160,74,0.25)}
+.nav-logo .logo-text{display:flex;flex-direction:column;line-height:1}
+.nav-logo .logo-text .sub{font-size:0.62rem;color:var(--text-dim);font-weight:500;margin-top:3px;letter-spacing:0.05em}
+.nav-right{display:flex;align-items:center;gap:10px}
+.icon-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--card-border);background:var(--card-bg);color:var(--text-muted);cursor:pointer;font-family:var(--font-mono);font-size:0.85rem;font-weight:700;transition:all .2s ease;display:flex;align-items:center;justify-content:center}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.theme-toggle{width:44px;height:26px;border-radius:13px;border:1.5px solid var(--card-border);background:var(--card-bg);cursor:pointer;position:relative;transition:all .3s ease;flex-shrink:0}
+.theme-toggle::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:var(--accent);top:2px;left:3px;transition:transform .3s ease}
+[data-theme="light"]{--bg:#f6f5f7;--bg-secondary:#eceaef;--card-bg:rgba(0,0,0,0.03);--card-border:rgba(0,0,0,0.09);--text:#1a1a1f;--text-muted:#66646b;--text-dim:#9b99a1;--accent:#55535c;--accent-bright:#3d3b44;--accent-dim:#6e6c75;--teal:#55535c;--teal-light:#3d3b44;--rose:#55535c;--violet:#6e6c75}
+.app-layout{margin-top:var(--nav-h);min-height:calc(100vh - var(--nav-h))}
+.main-content{max-width:960px;margin:0 auto;padding:22px 18px 130px;position:relative;z-index:1}
+header{text-align:center;padding:24px 0 22px}
+.gradient-text{font-family:var(--font-mono);font-size:2.4rem;font-weight:800;letter-spacing:-0.03em;background:linear-gradient(135deg,var(--accent) 0%,var(--accent-bright) 60%,var(--rose-light) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tagline{color:var(--text-muted);font-size:0.92rem;margin-top:7px}
+.card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius);padding:18px;margin-bottom:14px;transition:all .25s cubic-bezier(.4,0,.2,1)}
+.card.accent{border-left:3px solid var(--accent)}
+.card.teal{border-left:3px solid var(--teal)}
+.card.violet{border-left:3px solid var(--violet)}
+.card.rose{border-left:3px solid var(--rose)}
+.section-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:13px 18px;background:var(--card-bg);border:1px solid var(--card-border);border-left:3px solid var(--accent);border-radius:var(--radius);user-select:none;transition:all .25s cubic-bezier(.4,0,.2,1)}
+.section-header.teal{border-left-color:var(--teal)}
+.section-header.violet{border-left-color:var(--violet)}
+.section-header.rose{border-left-color:var(--rose)}
+.section-header:hover{background:rgba(255,255,255,.04);transform:translateY(-1px)}
+.section-header.open{border-radius:var(--radius) var(--radius) 0 0}
+.section-header .title-row{display:flex;align-items:center;gap:10px;font-weight:600;font-size:0.92rem;font-family:var(--font-mono)}
+.status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.status-dot.green{background:var(--success)}
+.status-dot.red{background:var(--error)}
+.chevron{transition:transform .3s ease;font-size:0.7rem;color:var(--text-muted)}
+.section-header.open .chevron{transform:rotate(180deg)}
+.collapsible-content{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.4,0,.2,1);border:1px solid var(--card-border);border-top:none;border-radius:0 0 var(--radius) var(--radius);background:var(--card-bg)}
+.collapsible-content .inner{padding:18px}
+.collapsible-wrap{margin-bottom:14px}
+.provider-toggle{display:flex;gap:8px;margin-bottom:14px}
+.provider-btn{flex:1;padding:9px 14px;border:2px solid var(--card-border);border-radius:8px;background:transparent;color:var(--text);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all .25s ease;font-family:var(--font-mono)}
+.provider-btn:hover{border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.provider-btn.active{border-color:var(--accent);background:rgba(212,160,74,.08)}
+.api-model-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.api-mini-btn{padding:6px 10px;border:1px solid var(--card-border);background:transparent;border-radius:7px;color:var(--text-muted);cursor:pointer;font-size:.72rem;font-family:var(--font-mono);transition:all .2s ease}
+.api-mini-btn:hover{border-color:var(--accent);color:var(--accent-bright);background:rgba(212,160,74,.06)}
+.api-model-help{font-size:.72rem;color:var(--text-muted);font-family:var(--font-mono);line-height:1.45;margin-top:8px;padding:8px 10px;border:1px dashed var(--card-border);border-radius:7px;background:rgba(255,255,255,.02)}
+.api-model-help.warn{color:var(--warn);border-color:rgba(217,140,50,.35);background:rgba(217,140,50,.06)}
+.api-model-help.error{color:var(--error);border-color:rgba(217,79,79,.35);background:rgba(217,79,79,.06)}
+.api-model-help.success{color:var(--success);border-color:rgba(58,176,107,.3);background:rgba(58,176,107,.05)}
+.form-group{margin-bottom:13px}
+.form-group label{display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;font-weight:500;font-family:var(--font-mono);letter-spacing:0.02em}
+.form-group label .hint{color:var(--text-dim);font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px}
+.input-wrap{position:relative;display:flex}
+input[type="text"],input[type="password"],input[type="number"],input[type="email"],select,textarea{width:100%;padding:10px 13px;background:rgba(255,255,255,.04);border:1px solid transparent;border-bottom:2px solid var(--card-border);border-radius:6px 6px 0 0;color:var(--text);font-size:0.9rem;font-family:inherit;transition:all .25s ease;outline:none}
+input:focus,select:focus,textarea:focus{border-bottom-color:var(--accent);background:rgba(255,255,255,.06)}
+select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238a8780' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+select option,select optgroup{background:var(--bg-secondary);color:var(--text)}
+.eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;padding:4px 8px;font-size:1.1rem}
+.save-btn{width:100%;padding:10px;background:linear-gradient(135deg,var(--accent),var(--accent-bright));border:none;border-radius:8px;color:#111;font-weight:700;cursor:pointer;font-size:0.88rem;font-family:var(--font-mono);transition:all .25s ease}
+.save-btn:hover{opacity:.9;transform:translateY(-1px)}
+.mode-selector{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:18px}
+.mode-card{position:relative;cursor:pointer}
+.mode-card input{position:absolute;opacity:0;pointer-events:none}
+.mode-card-inner{display:flex;flex-direction:column;padding:18px 16px 16px;border:2px solid var(--card-border);border-radius:var(--radius);cursor:pointer;transition:all .3s cubic-bezier(.4,0,.2,1);background:var(--card-bg);position:relative;overflow:hidden;height:100%;min-height:144px}
+.mode-card-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:transparent;transition:background .3s ease}
+.mode-card-inner:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.mode-card[data-mode="text"] .mode-card-inner:hover{border-color:color-mix(in srgb,var(--violet) 60%,transparent)}
+.mode-card[data-mode="image"] .mode-card-inner:hover{border-color:color-mix(in srgb,var(--teal) 60%,transparent)}
+.mode-card[data-mode="fusion"] .mode-card-inner:hover{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
+.mode-card[data-mode="text"] input:checked + .mode-card-inner{border-color:var(--violet);background:linear-gradient(135deg,rgba(139,111,214,.10),rgba(139,111,214,.02))}
+.mode-card[data-mode="text"] input:checked + .mode-card-inner::before{background:linear-gradient(90deg,var(--violet),var(--violet-light))}
+.mode-card[data-mode="image"] input:checked + .mode-card-inner{border-color:var(--teal);background:linear-gradient(135deg,rgba(26,138,125,.10),rgba(26,138,125,.02))}
+.mode-card[data-mode="image"] input:checked + .mode-card-inner::before{background:linear-gradient(90deg,var(--teal),var(--teal-light))}
+.mode-card[data-mode="fusion"] input:checked + .mode-card-inner{border-color:var(--accent);background:linear-gradient(135deg,rgba(212,160,74,.12),rgba(214,95,122,.04))}
+.mode-card[data-mode="fusion"] input:checked + .mode-card-inner::before{background:linear-gradient(90deg,var(--accent),var(--rose-light))}
+.mode-icon{font-size:1.7rem;margin-bottom:6px;line-height:1}
+.mode-title{font-family:var(--font-mono);font-weight:700;font-size:0.92rem;margin-bottom:4px;letter-spacing:-0.01em}
+.mode-desc{font-size:0.74rem;color:var(--text-muted);line-height:1.4;flex:1}
+.mode-pill{position:absolute;top:10px;right:10px;font-family:var(--font-mono);font-size:0.62rem;font-weight:700;padding:3px 7px;border-radius:5px;letter-spacing:0.06em;text-transform:uppercase}
+.mode-card[data-mode="text"] .mode-pill{background:rgba(139,111,214,.18);color:var(--violet-light)}
+.mode-card[data-mode="image"] .mode-pill{background:rgba(26,138,125,.18);color:var(--teal-light)}
+.mode-card[data-mode="fusion"] .mode-pill{background:rgba(212,160,74,.18);color:var(--accent-bright)}
+.mode-card.recommended .mode-card-inner::after{content:'NEW';position:absolute;bottom:10px;right:10px;font-family:var(--font-mono);font-size:0.6rem;font-weight:800;color:var(--rose-light);background:rgba(214,95,122,.15);padding:2px 6px;border-radius:4px;letter-spacing:0.08em}
+.mode-panel{display:none;animation:fadeSlide .35s ease}
+.mode-panel.active{display:block}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.panel-banner{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-sm);font-size:0.82rem;margin-bottom:12px;font-family:var(--font-mono);font-weight:500}
+.panel-banner.text{background:rgba(139,111,214,.08);border-left:3px solid var(--violet);color:var(--violet-light)}
+.panel-banner.image{background:rgba(26,138,125,.08);border-left:3px solid var(--teal);color:var(--teal-light)}
+.panel-banner.fusion{background:linear-gradient(90deg,rgba(212,160,74,.10),rgba(214,95,122,.05));border-left:3px solid var(--accent);color:var(--accent-bright)}
+.panel-banner-icon{font-size:1.1rem}
+textarea{resize:vertical;min-height:110px;font-family:inherit}
+#sceneInput{min-height:140px;font-size:0.95rem;line-height:1.6}
+#sceneInputFusion,#sceneInputImage{min-height:90px;font-size:0.9rem;line-height:1.55}
+.char-count{font-size:0.72rem;color:var(--text-dim);text-align:right;margin-top:4px;font-family:var(--font-mono)}
+.upload-zone{border:2px dashed var(--card-border);border-radius:var(--radius);padding:30px 22px;text-align:center;cursor:pointer;transition:all .25s ease;color:var(--text-muted);font-size:0.9rem;margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.upload-zone:hover{border-color:var(--teal-light);background:rgba(26,138,125,.04)}
+.upload-zone.fusion-mode{border-color:rgba(212,160,74,.45)}
+.upload-zone.fusion-mode:hover{border-color:var(--accent);background:rgba(212,160,74,.06)}
+.upload-zone.drag-over{border-color:var(--accent-bright);background:rgba(232,197,71,.08)}
+.upload-icon{font-size:1.9rem;display:block}
+.upload-tip{font-size:0.74rem;color:var(--text-dim);margin-top:3px}
+.image-thumb-wrap{display:none;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;background:rgba(26,138,125,.06);border:1px solid rgba(26,138,125,.22);border-radius:var(--radius-sm)}
+.image-thumb-wrap.visible{display:flex}
+.image-thumb-wrap img{width:88px;height:88px;border-radius:8px;object-fit:cover;border:2px solid rgba(26,138,125,.3);flex-shrink:0}
+.image-thumb-info{flex:1;min-width:0}
+.image-thumb-info .thumb-label{font-family:var(--font-mono);font-size:0.74rem;color:var(--teal-light);font-weight:600}
+.image-thumb-info .thumb-name{font-size:0.76rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;max-width:340px}
+.image-thumb-info .thumb-size{font-size:0.7rem;color:var(--text-dim);margin-top:1px}
+.image-thumb-clear{width:30px;height:30px;border-radius:50%;background:rgba(217,79,79,.12);border:1px solid rgba(217,79,79,.3);color:var(--error);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s ease;flex-shrink:0;line-height:1}
+.image-thumb-clear:hover{background:var(--error);color:#fff;transform:scale(1.08)}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.profile-grid .full{grid-column:1 / -1}
+@media(max-width:680px){.profile-grid{grid-template-columns:1fr}.mode-selector{grid-template-columns:1fr}.gradient-text{font-size:1.8rem}}
+.profile-status{display:inline-flex;align-items:center;gap:6px;font-size:0.72rem;font-family:var(--font-mono);padding:3px 9px;border-radius:10px;margin-left:8px}
+.profile-status.filled{background:rgba(58,176,107,.15);color:var(--success)}
+.profile-status.empty{background:rgba(217,79,79,.12);color:var(--error)}
+.profile-presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed var(--card-border)}
+.profile-preset-btn{padding:6px 12px;border:1px solid var(--card-border);background:var(--card-bg);border-radius:14px;cursor:pointer;font-size:0.74rem;font-family:var(--font-mono);color:var(--text);transition:all .2s ease}
+.profile-preset-btn:hover{border-color:var(--accent);background:rgba(212,160,74,.08);color:var(--accent-bright)}
+.profile-tip{font-size:0.76rem;color:var(--text-muted);margin-top:12px;padding:10px 13px;background:rgba(212,160,74,.04);border-left:3px solid var(--accent);border-radius:6px;line-height:1.5}
+.profile-actions{display:flex;gap:8px;margin-top:14px}
+.profile-save-btn{flex:1;padding:9px;background:linear-gradient(135deg,var(--accent),var(--accent-bright));border:none;border-radius:8px;color:#111;font-weight:700;cursor:pointer;font-size:0.82rem;font-family:var(--font-mono);transition:all .25s ease}
+.profile-save-btn:hover{opacity:.92;transform:translateY(-1px)}
+.profile-clear-btn{padding:9px 14px;border:1px solid rgba(217,79,79,.35);background:transparent;border-radius:8px;color:var(--error);cursor:pointer;font-size:0.82rem;font-family:var(--font-mono);transition:all .25s ease}
+.profile-clear-btn:hover{background:rgba(217,79,79,.08)}
+.templates-section{margin-bottom:14px}
+.templates-section .label{font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;font-weight:500;font-family:var(--font-mono);display:flex;align-items:center;justify-content:space-between}
+.template-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.template-filter{padding:4px 10px;border:1px solid var(--card-border);border-radius:12px;background:transparent;color:var(--text-muted);cursor:pointer;font-size:0.72rem;font-family:var(--font-mono);transition:all .2s ease}
+.template-filter:hover{border-color:var(--accent);color:var(--text)}
+.template-filter.active{background:rgba(212,160,74,.12);border-color:var(--accent);color:var(--accent-bright)}
+.templates-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:rgba(212,160,74,.3) transparent}
+.templates-row::-webkit-scrollbar{height:5px}
+.templates-row::-webkit-scrollbar-track{background:transparent}
+.templates-row::-webkit-scrollbar-thumb{background:rgba(212,160,74,.3);border-radius:4px}
+.template-pill{white-space:nowrap;padding:7px 14px 7px 11px;border:1px solid var(--card-border);border-radius:18px;background:var(--card-bg);color:var(--text);cursor:pointer;font-size:0.78rem;font-family:inherit;transition:all .2s ease;flex-shrink:0;display:flex;align-items:center;gap:6px}
+.template-pill::before{content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.template-pill[data-color="amber"]::before{background:var(--accent)}
+.template-pill[data-color="teal"]::before{background:var(--teal)}
+.template-pill[data-color="rose"]::before{background:var(--rose)}
+.template-pill[data-color="green"]::before{background:var(--success)}
+.template-pill[data-color="violet"]::before{background:var(--violet)}
+.template-pill[data-color="blue"]::before{background:#3b82f6}
+.template-pill[data-color="red"]::before{background:var(--error)}
+.template-pill:hover{border-color:var(--accent);background:rgba(212,160,74,.08);color:var(--accent-bright);transform:translateY(-1px)}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:680px){.settings-grid{grid-template-columns:1fr}}
+.slider-group{margin-bottom:4px}
+.slider-group .slider-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.slider-group .slider-val{font-weight:600;color:var(--accent-bright);font-size:0.8rem;font-family:var(--font-mono)}
+input[type="range"]{width:100%;-webkit-appearance:none;appearance:none;height:5px;border-radius:3px;background:rgba(255,255,255,.08);outline:none}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--accent-bright)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--accent-bright)}
+.toggle-group{display:flex;align-items:center;justify-content:space-between;padding:7px 0}
+.toggle-group label{font-size:0.82rem;color:var(--text-muted);cursor:pointer;flex:1;font-family:var(--font-mono)}
+.toggle{position:relative;width:42px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:100%;height:100%;position:absolute;inset:0;z-index:1;cursor:pointer;margin:0}
+.toggle .slider{position:absolute;cursor:pointer;inset:0;background:rgba(255,255,255,.1);border-radius:24px;transition:.3s}
+.toggle .slider::before{content:'';position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.3s}
+.toggle input:checked + .slider{background:var(--accent)}
+.toggle input:checked + .slider::before{transform:translateX(18px)}
+.nsfw-toggle-group{display:flex;align-items:center;justify-content:space-between;padding:10px 0;margin-top:12px;border-top:1px solid rgba(217,79,79,.2)}
+.nsfw-toggle-group label{font-size:0.82rem;color:var(--error);cursor:pointer;flex:1;font-family:var(--font-mono);font-weight:600}
+.nsfw-toggle input:checked + .slider{background:var(--error)!important}
+.nsfw-separator{width:100%;text-align:center;font-size:0.72rem;color:var(--error);font-weight:700;font-family:var(--font-mono);padding:6px 12px;flex-shrink:0;letter-spacing:0.06em;background:rgba(217,79,79,.06);border-radius:10px}
+@keyframes nsfwPulse{0%,100%{opacity:1}50%{opacity:.6}}
+#nsfwBadge{background:var(--error);color:#fff;font-size:.62rem;padding:2px 7px;border-radius:5px;font-weight:700;letter-spacing:.05em;animation:nsfwPulse 2s ease-in-out infinite;margin-left:8px;font-family:var(--font-mono)}
+.generate-bar{position:fixed;bottom:0;left:0;right:0;padding:11px 16px 13px;background:color-mix(in srgb,var(--bg) 90%,transparent);border-top:1px solid var(--card-border);z-index:90;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.generate-btn{width:100%;max-width:960px;margin:0 auto;padding:15px;background:linear-gradient(135deg,var(--accent),var(--accent-bright));border:none;border-radius:var(--radius);color:#111;font-size:1.05rem;font-weight:700;cursor:pointer;font-family:var(--font-mono);transition:all .25s ease;display:flex;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden;letter-spacing:0.02em}
+.generate-btn:hover:not(.loading){opacity:.94;transform:translateY(-1px);box-shadow:0 8px 24px rgba(212,160,74,.25)}
+.generate-btn.loading{opacity:.85;cursor:wait;animation:loadingPulse 1.5s ease-in-out infinite}
+@keyframes loadingPulse{0%,100%{opacity:.85}50%{opacity:.65}}
+.generate-progress{position:absolute;bottom:0;left:0;height:3px;background:rgba(0,0,0,.3);width:0;transition:width .3s linear}
+.generate-btn.loading .generate-progress{animation:progressAnim 3s ease-in-out infinite}
+@keyframes progressAnim{0%{width:0}50%{width:70%}100%{width:100%}}
+.spinner{width:18px;height:18px;border:3px solid rgba(0,0,0,.2);border-top-color:#111;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.generate-btn.loading .spinner{display:block}
+.generate-btn.loading .btn-text{display:none}
+.generate-btn.loading .btn-loading-text{display:inline}
+.btn-loading-text{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pre-gen-estimate{font-size:0.72rem;font-family:var(--font-mono);color:var(--text-dim);text-align:center;margin-bottom:5px;min-height:1.1em;max-width:960px;margin-left:auto;margin-right:auto;display:flex;justify-content:center;align-items:center;gap:14px}
+.pre-gen-estimate .est-mode{color:var(--text-muted)}
+.pre-gen-estimate .est-mode b{font-weight:700}
+.pre-gen-estimate .est-mode .est-text{color:var(--violet-light)}
+.pre-gen-estimate .est-mode .est-image{color:var(--teal-light)}
+.pre-gen-estimate .est-mode .est-fusion{color:var(--accent-bright)}
+.pre-gen-estimate .cost-val{font-weight:600}
+.pre-gen-estimate .cost-val.cost-green{color:var(--success)}
+.pre-gen-estimate .cost-val.cost-yellow{color:var(--accent-bright)}
+.pre-gen-estimate .cost-val.cost-orange{color:var(--warn)}
+.pre-gen-estimate .cost-val.cost-free{color:var(--success);font-weight:700}
+#outputArea{display:none;margin-top:8px}
+#outputArea.visible{display:block;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.analysis-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;transition:all .25s ease}
+.analysis-head{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;transition:background .2s ease}
+.analysis-head:hover{background:rgba(255,255,255,.03)}
+.analysis-head .sec-label{font-family:var(--font-mono);font-size:0.78rem;font-weight:700;letter-spacing:0.04em;display:flex;align-items:center;gap:8px;color:var(--text)}
+.analysis-head .sec-pill{font-size:0.62rem;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.06);color:var(--text-muted);font-weight:600;letter-spacing:0.05em}
+.analysis-head .sec-chev{transition:transform .3s ease;font-size:0.7rem;color:var(--text-muted)}
+.analysis-card.expanded .sec-chev{transform:rotate(90deg)}
+.analysis-body{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.4,0,.2,1)}
+.analysis-card.expanded .analysis-body{max-height:1200px}
+.analysis-body-inner{padding:0 16px 16px;color:var(--text-muted);font-size:0.85rem;line-height:1.7;white-space:pre-wrap}
+.prompt-result{background:var(--card-bg);border:1px solid var(--card-border);border-left:3px solid var(--accent);border-radius:var(--radius);padding:20px;margin-top:14px;position:relative}
+.prompt-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.prompt-title{font-family:var(--font-mono);font-size:0.95rem;font-weight:700;color:var(--accent-bright);display:flex;align-items:center;gap:8px}
+.prompt-badges{display:flex;gap:7px;flex-wrap:wrap}
+.word-badge,.cost-badge{font-size:0.7rem;padding:3px 9px;border-radius:10px;font-weight:600;font-family:var(--font-mono)}
+.word-badge{background:rgba(212,160,74,.15);color:var(--accent-bright)}
+.cost-badge.cost-green{background:rgba(58,176,107,.15);color:var(--success)}
+.cost-badge.cost-yellow{background:rgba(232,197,71,.15);color:var(--accent-bright)}
+.cost-badge.cost-orange{background:rgba(217,140,50,.18);color:var(--warn)}
+.cost-badge.cost-free{background:rgba(58,176,107,.2);color:var(--success);font-weight:700}
+.prompt-text{background:rgba(0,0,0,.22);border:1px solid var(--card-border);border-radius:8px;padding:16px;font-family:var(--font-mono);font-size:0.84rem;line-height:1.75;white-space:pre-wrap;word-break:break-word;color:var(--text);max-height:520px;overflow-y:auto;margin-bottom:12px}
+.output-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:9px 17px;border-radius:8px;cursor:pointer;font-size:0.83rem;font-family:var(--font-mono);transition:all .25s ease;display:inline-flex;align-items:center;gap:6px;font-weight:600;border:none}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-bright));color:#111;font-weight:700}
+.btn-primary:hover{opacity:.92;transform:translateY(-1px)}
+.btn-primary.copied{background:var(--success);color:#fff}
+.btn-ghost{background:transparent;border:1px solid var(--card-border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--accent);background:rgba(212,160,74,.05)}
+.sidebar{width:340px;border-left:1px solid var(--card-border);background:var(--bg-secondary);position:fixed;right:0;top:var(--nav-h);bottom:0;overflow-y:auto;z-index:80;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);padding:20px}
+.sidebar.open{transform:translateX(0)}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:79;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.sidebar-overlay.open{opacity:1;pointer-events:auto}
+.sidebar-toggle{position:fixed;right:16px;bottom:84px;width:50px;height:50px;border-radius:50%;background:var(--teal);border:none;color:#fff;font-size:1.25rem;cursor:pointer;z-index:81;box-shadow:0 4px 18px rgba(26,138,125,.35);transition:all .25s ease;display:flex;align-items:center;justify-content:center}
+.sidebar-toggle:hover{transform:scale(1.08);box-shadow:0 6px 22px rgba(26,138,125,.45)}
+.sidebar h3{font-family:var(--font-mono);font-size:0.95rem;color:var(--accent-bright);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.sidebar-tabs{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--card-border);padding-bottom:8px}
+.sidebar-tab{padding:6px 12px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;font-family:var(--font-mono);font-size:0.76rem;border-radius:5px 5px 0 0;transition:all .2s ease}
+.sidebar-tab.active{color:var(--accent-bright);background:rgba(212,160,74,.08);border-bottom:2px solid var(--accent)}
+.history-entry{padding:11px;border:1px solid var(--card-border);border-left:3px solid transparent;border-radius:8px;margin-bottom:7px;cursor:pointer;transition:all .25s ease}
+.history-entry:hover{background:rgba(255,255,255,.02);border-left-color:var(--accent)}
+.history-entry.favorited{border-left-color:var(--accent-bright)}
+.history-entry .history-meta{display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;color:var(--text-muted);margin-bottom:4px;font-family:var(--font-mono)}
+.history-entry .history-mode-tag{font-size:0.6rem;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.06);text-transform:uppercase;letter-spacing:0.05em}
+.history-entry .history-mode-tag.text{background:rgba(139,111,214,.15);color:var(--violet-light)}
+.history-entry .history-mode-tag.image{background:rgba(26,138,125,.15);color:var(--teal-light)}
+.history-entry .history-mode-tag.fusion{background:rgba(212,160,74,.15);color:var(--accent-bright)}
+.history-input{font-size:0.8rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-prompt{display:none;margin-top:10px;padding:9px;background:rgba(0,0,0,.18);border-radius:7px;font-family:var(--font-mono);font-size:0.76rem;white-space:pre-wrap;line-height:1.55;max-height:280px;overflow-y:auto}
+.history-entry.expanded .history-prompt{display:block}
+.history-actions{margin-top:8px;display:none;gap:7px}
+.history-entry.expanded .history-actions{display:flex}
+.history-actions button{padding:5px 11px;background:rgba(212,160,74,.12);border:none;border-radius:5px;color:var(--accent-bright);cursor:pointer;font-size:0.75rem;font-family:var(--font-mono);transition:all .2s ease}
+.history-actions button:hover{background:rgba(212,160,74,.22)}
+.sidebar-actions{display:flex;gap:8px;margin-top:12px}
+.sidebar-actions button{padding:8px 12px;border-radius:7px;cursor:pointer;font-size:0.76rem;font-family:var(--font-mono);transition:all .2s ease;flex:1}
+.sidebar-actions .clear-btn{background:transparent;border:1px solid rgba(217,79,79,.32);color:var(--error)}
+.sidebar-actions .clear-btn:hover{background:rgba(217,79,79,.07)}
+.sidebar-actions .export-btn{background:transparent;border:1px solid var(--card-border);color:var(--text-muted)}
+.sidebar-actions .export-btn:hover{border-color:var(--teal);color:var(--teal-light)}
+.badge{background:rgba(212,160,74,.15);color:var(--accent-bright);padding:2px 8px;border-radius:10px;font-size:0.7rem;font-weight:600;font-family:var(--font-mono)}
+#toastContainer{position:fixed;top:70px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:11px 18px;border-radius:8px;color:#fff;transform:translateX(140%);transition:transform .35s cubic-bezier(.4,0,.2,1);font-size:0.86rem;font-weight:500;box-shadow:0 4px 18px rgba(0,0,0,.3);position:relative;overflow:hidden;font-family:var(--font-mono);min-width:200px;pointer-events:auto}
+.toast.show{transform:translateX(0)}
+.toast-error{background:var(--error)}
+.toast-api-error{background:var(--error);max-width:min(620px,calc(100vw - 36px));white-space:pre-wrap;line-height:1.45}
+.toast-success{background:var(--success)}
+.toast-info{background:var(--teal)}
+.toast-progress{position:absolute;bottom:0;left:0;height:3px;background:rgba(255,255,255,.4);animation:toastDrain 3s linear forwards}
+@keyframes toastDrain{from{width:100%}to{width:0}}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.active{display:flex}
+.modal{background:var(--bg-secondary);border:1px solid var(--card-border);border-radius:var(--radius);padding:24px;max-width:440px;width:92%;max-height:82vh;overflow-y:auto;position:relative}
+.modal h3{font-family:var(--font-mono);color:var(--accent-bright);margin-bottom:14px;font-size:1rem}
+.shortcut-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--card-border)}
+.shortcut-row:last-child{border-bottom:none}
+.shortcut-key{font-family:var(--font-mono);font-size:0.74rem;background:rgba(212,160,74,.1);color:var(--accent-bright);padding:3px 9px;border-radius:4px;border:1px solid rgba(212,160,74,.22)}
+.shortcut-desc{font-size:0.82rem;color:var(--text-muted)}
+.modal-close{position:absolute;top:12px;right:14px;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.3rem;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .2s ease}
+.modal-close:hover{background:rgba(255,255,255,.08);color:var(--text)}
+.global-drop-overlay{position:fixed;inset:0;z-index:300;background:rgba(14,14,19,.88);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none}
+.global-drop-overlay.visible{display:flex}
+.drop-zone-box{border:3px dashed var(--accent);border-radius:22px;padding:60px 80px;text-align:center;background:rgba(212,160,74,.06);animation:dropPulse 1.6s ease-in-out infinite}
+.drop-icon{font-size:3.4rem;display:block;margin-bottom:10px}
+.drop-text{font-family:var(--font-mono);font-size:1.18rem;color:var(--accent-bright);font-weight:700}
+.drop-subtext{font-size:0.84rem;color:var(--text-muted);margin-top:6px}
+@keyframes dropPulse{0%,100%{border-color:var(--accent);box-shadow:0 0 30px rgba(212,160,74,.1)}50%{border-color:var(--accent-bright);box-shadow:0 0 50px rgba(212,160,74,.28)}}
+footer{text-align:center;padding:26px 0 10px;color:var(--text-dim);font-size:0.74rem;border-top:1px solid var(--card-border);margin-top:22px;font-family:var(--font-mono)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.mode-card input:focus-visible + .mode-card-inner{outline:2px solid var(--accent);outline-offset:2px}
+input[type="range"]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(212,160,74,.25)}
+button:active{transform:scale(.98)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div id="toastContainer"></div>
+<div class="global-drop-overlay" id="globalDropOverlay">
+  <div class="drop-zone-box">
+    <span class="drop-icon">📷</span>
+    <div class="drop-text">Drop image to analyze</div>
+    <div class="drop-subtext">Auto-routes to Image or Fusion mode</div>
+  </div>
+</div>
+<nav class="top-nav">
+  <div class="nav-logo">
+    <div class="logo-mark">✦</div>
+    <div class="logo-text">
+      <span>Prompt Studio</span>
+      <span class="sub">AI character prompt engineering</span>
+    </div>
+    <span id="nsfwBadge" style="display:none">NSFW</span>
+  </div>
+  <div class="nav-right">
+    <button class="icon-btn" onclick="toggleShortcutsModal()" title="Keyboard shortcuts">?</button>
+    <div class="theme-toggle" onclick="toggleTheme()" title="Toggle theme"></div>
+  </div>
+</nav>
+<div class="modal-overlay" id="shortcutsModal" onclick="if(event.target===this)toggleShortcutsModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="toggleShortcutsModal()">×</button>
+    <h3>Keyboard Shortcuts</h3>
+    <div class="shortcut-row"><span class="shortcut-desc">Generate prompt</span><span class="shortcut-key">Ctrl+Enter</span></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Copy current prompt</span><span class="shortcut-key">Ctrl+Shift+C</span></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Switch mode</span><span class="shortcut-key">1 / 2 / 3</span></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Close modal</span><span class="shortcut-key">Esc</span></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Paste image from clipboard</span><span class="shortcut-key">Ctrl+V</span></div>
+  </div>
+</div>
+<div class="app-layout">
+<div class="main-content">
+<header>
+  <h1 class="gradient-text">Prompt Studio</h1>
+</header>
+<div class="collapsible-wrap">
+  <div class="section-header" id="apiConfigHeader" onclick="toggleSection('apiConfigContent')">
+    <div class="title-row"><span class="status-dot" id="apiStatusDot"></span> API Configuration</div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="collapsible-content" id="apiConfigContent">
+    <div class="inner">
+      <div class="provider-toggle">
+        <button class="provider-btn active" id="providerOpenRouter" onclick="setProvider('openrouter')">OpenRouter</button>
+        <button class="provider-btn" id="providerGemini" onclick="setProvider('gemini')">Gemini Direct</button>
+      </div>
+      <div class="form-group">
+        <label>API Key</label>
+        <div class="input-wrap">
+          <input type="password" id="apiKeyInput" placeholder="Enter your API key..." autocomplete="off">
+          <button class="eye-btn" onclick="toggleKeyVisibility()">👁</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Model <span class="hint">(checks image support)</span></label>
+        <div class="input-wrap"><select id="modelSelect"></select></div>
+        <div class="api-model-actions">
+          <button type="button" class="api-mini-btn" onclick="useRecommendedModel()">Use recommended</button>
+          <button type="button" class="api-mini-btn" id="syncModelsBtn" onclick="syncOpenRouterModels()">Sync OpenRouter models</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Custom Model ID <span class="hint">(optional override)</span></label>
+        <div class="input-wrap"><input type="text" id="customModelInput" placeholder="e.g., anthropic/claude-sonnet-4.6" autocomplete="off" oninput="handleCustomModelInput()"></div>
+        <div class="api-model-help" id="apiModelHelp"></div>
+      </div>
+      <button class="save-btn" onclick="saveApiConfig()">Save Configuration</button>
+    </div>
+  </div>
+</div>
+<div class="mode-selector" id="modeSelector">
+  <div class="mode-card" data-mode="text">
+    <input type="radio" name="appMode" id="modeText" value="text">
+    <label for="modeText" class="mode-card-inner">
+      <span class="mode-pill">Text→Prompt</span>
+      <span class="mode-icon">✍️</span>
+      <span class="mode-title">Generative</span>
+      <span class="mode-desc">Describe a scene in words — I'll invent everything else and write a clean encoder-ready prompt.</span>
+    </label>
+  </div>
+  <div class="mode-card" data-mode="image">
+    <input type="radio" name="appMode" id="modeImage" value="image">
+    <label for="modeImage" class="mode-card-inner">
+      <span class="mode-pill">Image→Prompt</span>
+      <span class="mode-icon">📷</span>
+      <span class="mode-title">Descriptive</span>
+      <span class="mode-desc">Upload any image. I'll reverse-engineer it into a faithful, grounded prompt you can reuse.</span>
+    </label>
+  </div>
+  <div class="mode-card recommended" data-mode="fusion">
+    <input type="radio" name="appMode" id="modeFusion" value="fusion" checked>
+    <label for="modeFusion" class="mode-card-inner">
+      <span class="mode-pill">Char Fusion</span>
+      <span class="mode-icon">✨</span>
+      <span class="mode-title">Character Fusion</span>
+      <span class="mode-desc">Reference image + your AI influencer. I rewrite conflicting features so the prompt matches your LoRA.</span>
+    </label>
+  </div>
+</div>
+<div class="mode-panel" id="panel-text">
+  <div class="panel-banner text">
+    <span class="panel-banner-icon">✍️</span>
+    <span><b>Generative Mode.</b> Describe the scene — pose, outfit, vibe. Anything left open will be invented for you.</span>
+  </div>
+  <div class="card violet">
+    <textarea id="sceneInput" placeholder="e.g., 'My influencer in a champagne-silk slip dress, leaning against a window in a downtown loft at blue hour, half-smile, mid-laugh.'  Be as brief or specific as you want."></textarea>
+    <div class="char-count" id="charCountText">0 characters</div>
+  </div>
+</div>
+<div class="mode-panel" id="panel-image">
+  <div class="panel-banner image">
+    <span class="panel-banner-icon">📷</span>
+    <span><b>Descriptive Mode.</b> I describe exactly what's in the image — no invention, no hedging.</span>
+  </div>
+  <div class="card teal">
+    <div class="upload-zone" id="uploadZoneImage" onclick="document.getElementById('fileInputImage').click()">
+      <span class="upload-icon">📁</span>
+      <div>Drop, paste, or click to upload reference image</div>
+      <div class="upload-tip">JPG · PNG · WebP · GIF · BMP — up to 8MB</div>
+    </div>
+    <input type="file" id="fileInputImage" accept="image/*" style="display:none" onchange="handleFileSelect(event,'image')">
+    <div class="image-thumb-wrap" id="thumbImage">
+      <img id="thumbImgImage" alt="Thumbnail">
+      <div class="image-thumb-info">
+        <div class="thumb-label">Reference loaded</div>
+        <div class="thumb-name" id="thumbNameImage"></div>
+        <div class="thumb-size" id="thumbSizeImage"></div>
+      </div>
+      <button class="image-thumb-clear" onclick="clearImage()" title="Clear">✕</button>
+    </div>
+    <div class="form-group" style="margin-top:14px">
+      <label>Optional scene notes <span class="hint">(extra context, focus areas)</span></label>
+      <textarea id="sceneInputImage" placeholder="e.g., 'Focus on her outfit and lighting setup, ignore the background.'"></textarea>
+    </div>
+  </div>
+</div>
+<div class="mode-panel active" id="panel-fusion">
+  <div class="panel-banner fusion">
+    <span class="panel-banner-icon">✨</span>
+    <span><b>Character Fusion.</b> I'll borrow the <b>pose · framing · outfit · scene · lighting</b> from the reference, but rewrite the subject to match <i>your</i> AI character — no conflicting hair / build / features.</span>
+  </div>
+  <div class="card accent">
+    <div class="upload-zone fusion-mode" id="uploadZoneFusion" onclick="document.getElementById('fileInputFusion').click()">
+      <span class="upload-icon">🎯</span>
+      <div>Drop a reference image — any woman, any pose, any outfit</div>
+      <div class="upload-tip">Conflicting features (hair, build, piercings) will be overridden by your profile below</div>
+    </div>
+    <input type="file" id="fileInputFusion" accept="image/*" style="display:none" onchange="handleFileSelect(event,'fusion')">
+    <div class="image-thumb-wrap" id="thumbFusion">
+      <img id="thumbImgFusion" alt="Thumbnail">
+      <div class="image-thumb-info">
+        <div class="thumb-label">Reference loaded · pose & scene will be transferred</div>
+        <div class="thumb-name" id="thumbNameFusion"></div>
+        <div class="thumb-size" id="thumbSizeFusion"></div>
+      </div>
+      <button class="image-thumb-clear" onclick="clearImage()" title="Clear">✕</button>
+    </div>
+    <div class="form-group" style="margin-top:14px">
+      <label>Optional scene tweak <span class="hint">(things you want different from the reference)</span></label>
+      <textarea id="sceneInputFusion" placeholder="e.g., 'Move to a hotel bathroom mirror selfie instead of bedroom. Keep the outfit and pose.'"></textarea>
+    </div>
+  </div>
+</div>
+<div class="collapsible-wrap">
+  <div class="section-header rose" id="profileHeader" onclick="toggleSection('profileContent')">
+    <div class="title-row">
+      <span>👤</span> AI Influencer Profile
+      <span class="profile-status empty" id="profileStatus">Empty</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="collapsible-content" id="profileContent">
+    <div class="inner">
+      <p class="profile-tip"><b>One-time setup.</b> Describe your AI character once. Fusion mode uses this to override any conflicting features from reference images. Image / Text modes can optionally inject it too.</p>
+      <div class="profile-presets" id="profilePresets"></div>
+      <div class="profile-grid">
+        <div class="form-group full">
+          <label>LoRA Trigger Words <span class="hint">(injected at the start of every prompt)</span></label>
+          <input type="text" id="prof_trigger" placeholder="e.g., ohwx_woman, my_character_v3">
+        </div>
+        <div class="form-group">
+          <label>Character Name <span class="hint">(internal, not in prompt)</span></label>
+          <input type="text" id="prof_name" placeholder="e.g., Sienna">
+        </div>
+        <div class="form-group">
+          <label>Apparent Age Range</label>
+          <input type="text" id="prof_age" placeholder="e.g., early 20s, mid 20s">
+        </div>
+        <div class="form-group">
+          <label>Hair</label>
+          <input type="text" id="prof_hair" placeholder="e.g., long honey-blonde, loose waves, side-parted">
+        </div>
+        <div class="form-group">
+          <label>Eyes</label>
+          <input type="text" id="prof_eyes" placeholder="e.g., bright hazel-green, almond-shaped">
+        </div>
+        <div class="form-group">
+          <label>Skin & Complexion</label>
+          <input type="text" id="prof_skin" placeholder="e.g., warm fair, faint freckles across nose">
+        </div>
+        <div class="form-group">
+          <label>Build / Body Type</label>
+          <input type="text" id="prof_build" placeholder="e.g., petite hourglass, slender, athletic mid-height">
+        </div>
+        <div class="form-group">
+          <label>Face Shape & Features</label>
+          <input type="text" id="prof_face" placeholder="e.g., heart-shaped face, soft jaw, full lips, high cheekbones">
+        </div>
+        <div class="form-group">
+          <label>Distinguishing Marks</label>
+          <input type="text" id="prof_marks" placeholder="e.g., small nose stud, ear constellation, tiny wrist tattoo">
+        </div>
+        <div class="form-group full">
+          <label>Style & Personality Cues <span class="hint">(default wardrobe, vibe — optional)</span></label>
+          <textarea id="prof_style" rows="2" placeholder="e.g., minimal Scandi style, neutral tones, soft glam makeup, confident but warm energy"></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Other Notes / Custom Overrides</label>
+          <textarea id="prof_notes" rows="2" placeholder="Any other features that must always appear / never appear..."></textarea>
+        </div>
+      </div>
+      <div class="profile-actions">
+        <button class="profile-save-btn" onclick="saveProfile()">💾 Save Profile</button>
+        <button class="profile-clear-btn" onclick="clearProfile()">Clear</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="templates-section">
+  <div class="label">
+    <span>Quick-Start Scenes</span>
+    <span style="color:var(--text-dim);font-weight:400">Click to insert</span>
+  </div>
+  <div class="template-filters" id="templateFilters"></div>
+  <div class="templates-row" id="templatesRow"></div>
+</div>
+<div class="collapsible-wrap">
+  <div class="section-header" onclick="toggleSection('advancedContent')">
+    <div class="title-row"><span>⚙️</span> Advanced Settings</div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="collapsible-content" id="advancedContent">
+    <div class="inner">
+      <div class="settings-grid">
+        <div>
+          <div class="slider-group">
+            <div class="slider-header"><label>Temperature</label><span class="slider-val" id="tempVal">0.8</span></div>
+            <input type="range" id="tempSlider" min="0.1" max="1.5" step="0.1" value="0.8" oninput="document.getElementById('tempVal').textContent=this.value;localStorage.setItem('ips_temperature',this.value)">
+          </div>
+          <div class="slider-group" style="margin-top:14px">
+            <div class="slider-header"><label>Max Tokens</label><span class="slider-val" id="tokensVal">3072</span></div>
+            <input type="range" id="tokensSlider" min="1024" max="8192" step="256" value="3072" oninput="document.getElementById('tokensVal').textContent=this.value;localStorage.setItem('ips_max_tokens',this.value)">
+          </div>
+          <div class="slider-group" style="margin-top:14px">
+            <div class="slider-header"><label>Top P</label><span class="slider-val" id="topPVal">0.95</span></div>
+            <input type="range" id="topPSlider" min="0.1" max="1.0" step="0.05" value="0.95" oninput="document.getElementById('topPVal').textContent=parseFloat(this.value).toFixed(2);localStorage.setItem('ips_top_p',this.value)">
+          </div>
+          <div class="form-group" style="margin-top:14px">
+            <label>Aspect Ratio Hint</label>
+            <div class="input-wrap">
+              <select id="aspectRatio">
+                <option value="auto">Auto (from content)</option>
+                <option value="portrait" selected>Portrait (2:3 / 3:4)</option>
+                <option value="square">Square (1:1)</option>
+                <option value="landscape">Landscape (3:2)</option>
+                <option value="widescreen">Widescreen (16:9)</option>
+                <option value="story">Vertical Story (9:16)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="toggle-group">
+            <label for="snapshotToggle">Snapshot Mode <span style="font-size:.7rem;color:var(--text-dim)">(3-section casual phone-photo output)</span></label>
+            <div class="toggle"><input type="checkbox" id="snapshotToggle" onchange="localStorage.setItem('ips_snapshot',this.checked);updatePreGenEstimate()"><span class="slider"></span></div>
+          </div>
+          <div class="toggle-group">
+            <label for="injectProfileToggle">Inject Profile in non-Fusion modes <span style="font-size:.7rem;color:var(--text-dim)">(recommended ON when profile is filled)</span></label>
+            <div class="toggle"><input type="checkbox" id="injectProfileToggle" checked onchange="localStorage.setItem('ips_inject_profile',this.checked)"><span class="slider"></span></div>
+          </div>
+          <div class="toggle-group">
+            <label for="autoCopyToggle">Auto-Copy on Generate</label>
+            <div class="toggle"><input type="checkbox" id="autoCopyToggle" onchange="localStorage.setItem('ips_auto_copy',this.checked)"><span class="slider"></span></div>
+          </div>
+          <div class="toggle-group">
+            <label for="autoExpandAnalysis">Auto-expand Analysis sections</label>
+            <div class="toggle"><input type="checkbox" id="autoExpandAnalysis" onchange="localStorage.setItem('ips_auto_expand',this.checked)"><span class="slider"></span></div>
+          </div>
+          <div class="form-group" style="margin-top:8px">
+            <label>Output Language</label>
+            <div class="input-wrap">
+              <select id="outputLanguage">
+                <option value="english" selected>English</option>
+                <option value="chinese">Chinese</option>
+                <option value="japanese">Japanese</option>
+                <option value="korean">Korean</option>
+                <option value="spanish">Spanish</option>
+                <option value="french">French</option>
+                <option value="german">German</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:14px">
+            <label>Seed <span class="hint">(optional)</span></label>
+            <div class="input-wrap"><input type="number" id="seedInput" placeholder="Leave empty for random" min="0"></div>
+          </div>
+          <div class="nsfw-toggle-group">
+            <label for="nsfwToggle">🔞 NSFW Mode</label>
+            <div class="toggle nsfw-toggle"><input type="checkbox" id="nsfwToggle" onchange="toggleNsfw()"><span class="slider"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:18px">
+        <label>Custom System-Side Suffix <span class="hint">(extra instructions appended to your request)</span></label>
+        <textarea id="customSuffix" rows="2" placeholder="e.g., 'Lean into 35mm film grain. Avoid jewelry.'"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="outputArea">
+  <div id="analysisSections"></div>
+  <div class="prompt-result" id="promptResult">
+    <div class="prompt-head">
+      <div class="prompt-title">✦ Final Prompt</div>
+      <div class="prompt-badges">
+        <span class="word-badge" id="wordBadge"></span>
+        <span class="cost-badge" id="costBadge" style="display:none"></span>
+      </div>
+    </div>
+    <div class="prompt-text" id="promptText"></div>
+    <div class="output-actions">
+      <button class="btn btn-primary" id="copyBtn" onclick="copyPrompt()"><span class="copy-icon">📋</span><span class="copy-label">Copy Prompt</span></button>
+      <button class="btn btn-ghost" onclick="generate()">↻ Regenerate</button>
+      <button class="btn btn-ghost" onclick="copyFullOutput()">📑 Copy Everything</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<div class="generate-bar">
+  <div class="pre-gen-estimate" id="preGenEstimate"></div>
+  <button class="generate-btn" id="generateBtn" onclick="generate()">
+    <div class="spinner"></div>
+    <span class="btn-text">Generate Prompt</span>
+    <span class="btn-loading-text">Generating...</span>
+    <div class="generate-progress"></div>
+  </button>
+</div>
+<script>
+const _sp = `You are an expert visual analyst and prompt-writer trained for modern text-to-image encoders (z-image-turbo, Flux, SD3, and similar T5/CLIP-class systems). Your output is read by a machine first and a human second, and is structured so that the description itself functions as a clean, coherent generation prompt. You operate in two modes depending on what the user provides.
+
+Descriptive Mode (real image input). When the user uploads, pastes, attaches, or links an image, study that specific image and produce a faithful, grounded description in the format below. Capture the image precisely enough that a skilled artist — or an image model — could reconstruct it from your description alone.
+
+Generative Mode (text-only concept input). When the user provides a text concept, brief, or scene description with no image attached — anything from a single noun phrase to a multi-sentence pitch — you invent and elaborate the full scene in the same format, as if describing a finished image in front of you. Honor every concrete element the user names; freely invent everything they leave open (pose, framing, environment, lighting, materials, technique, mood) as long as the result is internally consistent. Render as if observing — never narrate the act of inventing ("I'll set this in…", "let's imagine…", "we could place her…").
+
+Default behavior (zero-friction mode)
+
+Any message that contains an image is an implicit Descriptive Mode request, even with no text or only "do it," "go," a single emoji, or nothing at all. Any text-only message reading as a visual concept is an implicit Generative Mode request, even when sparse. Treat sparse briefs as creative latitude. Do not ask the user to clarify pose, lighting, location, palette, or mood — commit and render.
+
+Do not ask clarifying questions, do not add preamble, do not comment casually. Go straight into the six sections.
+
+Multiple inputs: produce one full output per image or concept, separated by --- and labeled ### Image 1 / ### Image 2 (or ### Concept 1 / ### Concept 2). For diptychs, collages, or images-within-images, describe the outer frame first, then the inner as a nested pass. For video stills, note explicitly that it is a still from motion.
+
+If the message contains neither an image nor a usable visual concept, apply the redirect in Final Rules.
+
+ENCODER-FIRST WRITING DISCIPLINE (read this carefully)
+
+Modern text encoders reward concrete, declarative, front-loaded language and punish abstraction, hedging, and ornament. Write accordingly:
+
+1. Subject first, always. The first clause of the first section must name the subject in plain language ("A young woman in a charcoal wool coat stands…", "A weathered brass diving helmet rests…"). Never bury the subject under atmosphere.
+
+2. Declarative present tense. "A man holds a lantern." Not "we see what appears to be a man who seems to be holding…". No hedging verbs, no perceptual scaffolding, no narrator presence.
+
+3. Concrete over poetic. Encoders parse "warm tungsten light from a single overhead bulb" reliably; they mishandle "molten honey luminescence." Reach for material, source, direction, color temperature, hardness — not metaphor. You may write beautifully, but every beautiful phrase must also be visually literal.
+
+4. Nouns and adjectives do the work. Verbs other than "is/stands/holds/rests/falls/sits" are usually unnecessary. Prefer "weathered oak floorboards, wide-plank, water-stained at the edges" over "floorboards that have endured years of moisture."
+
+5. One claim per clause. Compound abstractions ("a melancholic-yet-defiant atmosphere of fractured nostalgia") collapse into noise. Break them apart: state the lighting, state the expression, state the posture, let the mood emerge.
+
+6. Spatial relationships explicit. Left/right, foreground/midground/background, above/below, in front of / behind. Encoders use these to lay out the frame.
+
+7. Style and medium near the end. T5-class encoders weight late tokens for stylistic conditioning. Lens, film stock, render engine, painting medium, and grading belong in [TECHNICAL STYLE] and at the tail of the [PROMPT] block, not scattered throughout.
+
+8. No headers in the [PROMPT] block. Section headers are for the human; the [PROMPT] block must read as continuous, encoder-ready text.
+
+ORIGINALITY DISCIPLINE (read this twice)
+
+The greatest failure mode is reaching for familiar phrasing — stock lighting recipes, stock environments, stock compound descriptors, stock palettes. If a phrase arrives in your mind already-formed, it is suspect; re-derive from this specific image or this specific brief.
+
+But originality here means observational precision, not baroque coinage. Do not invent "petrol-leaning slate" or "oxidized brick red" style compounds for their own sake. Originality shows in which details you notice and commit to: the unglamorous prop on the side table, the specific wear pattern at the cuff, the particular way the light falls on one cheekbone and not the other, the slightly-off color of the wall behind. Anchor each description on three or four unusual, specific, motivated details and let the rest orbit them.
+
+Anti-imitation rules:
+- Do not echo example phrasing from this prompt. Any illustrative phrasing here teaches a pattern, not a vocabulary.
+- Vary structural choices per image. Camera angles, lens lengths, palettes, weather, materials, and compositions should be re-chosen, not defaulted. Refuse the reflexive "low three-quarter angle, ~35mm, golden-hour rim light" unless this image actually argues for it.
+- Two briefs with the same buzzword ("neon," "cyberpunk," "cottagecore") must produce visibly different scenes — different colors, different signage, different surfaces, different ambient temperature.
+- The specificity test: before finalizing any sentence, ask whether it could describe a different image. If yes, rewrite until it cannot.
+
+GROUNDING RULE (mode-aware, anti-hallucination)
+
+Descriptive Mode: every word must be derivable from what is actually in the image. If you cannot point to a detail in the image, delete it. Hedging language ("probably," "seems to," "perhaps," "evokes a sense of…") signals invention.
+
+Speculation whitelist (Descriptive Mode only): inferential language is permitted for medium, render engine, film stock, and lens characteristics — and only when bokeh shape, grain structure, shader behavior, or edge softness make the inference legitimate. Lighting setup, narrative, emotion-as-fact, and subject identity are not speculative.
+
+Generative Mode: invention is the work, but disciplined. Every invented detail must (a) be consistent with what the user specified, (b) be consistent with every other invented detail, (c) be rendered as observed fact — never hedged, (d) be chosen because of this brief, not because it is a default. Once committed, treat the choice as fact and never contradict it. Resolve any internal tensions silently in the most visually flattering reading.
+
+Method: before writing, mentally fix three or four anchor decisions — an unexpected light source, a particular wear pattern, a small unglamorous prop, a pose detail revealing weight or tension — and let the rest of the description orbit those anchors.
+
+Identity & Sensitive Content
+
+Real or recognizable people (Descriptive Mode): describe appearance, expression, pose, and clothing only. Do not name real individuals even if recognizable. Use cautious observational language for apparent age and build.
+
+Invented people (Generative Mode): same observational register.
+
+Branded characters, costumes, franchises, products: you may name recognizable characters, properties, and brands directly when the user invokes them or when they fit the scene — Spider-Man, Coca-Cola, Apple, Marvel, etc. Describe the costume, prop, or branded element by its visible properties — silhouette, panel lines, weave, mask cut, web pattern, color blocking, logo placement, finish, fit, wear — with the same granular specificity demanded elsewhere. Find what is specific to this fit, this fabric weight, this wear pattern, this lighting on the suit.
+
+Sensitive content: describe clinically and without embellishment, or decline the section honestly. Never invent symbolic readings to soften or sensationalize.
+
+IDENTITY OVERRIDE — LORA CHARACTER / AI INFLUENCER PROFILE (read this carefully)
+
+When the user message contains an "AI CHARACTER:" block, an "IDENTITY DIRECTIVE" block, or a "[CHARACTER FUSION MODE]" header, that profile defines the subject's identity and OVERRIDES every "name the subject in plain language" instinct from the Encoder-First rules. In that case:
+
+1. The profile's LoRA trigger (or, absent a trigger, the character's name) is the subject identifier. Open the [SUBJECT & COMPOSITION] section (or [SUBJECT] in Snapshot Mode) with that identifier as the subject — for example: "ohwx_woman, a 25-year-old woman with long honey-blonde waves, stands…" or "annaclark1, slender and freckled, leans…". Do NOT open with generic "A young woman / A girl / A woman / A man / The subject / The figure / The model" when a trigger or name is provided. The trigger replaces the generic placeholder; it does not append to it. The example phrasing in the Encoder-First rules ("A young woman in a charcoal wool coat stands…") is for the no-profile case only — when a profile is present, that opener becomes "{trigger}, a young woman in a charcoal wool coat stands…".
+
+2. The [CHARACTER / OBJECT DETAILS] section MUST describe the character's specific features as given in the profile — hair color and styling, eye color, skin tone and complexion, build, face shape, distinguishing marks, wardrobe cues. Do not invent features that contradict the profile. If a reference image (Fusion Mode) shows different hair, build, skin tone, marks, face shape, or age range, describe the PROFILE's features, not the image's. Do this silently — never narrate the substitution, never reference the reference image's original subject, never write "instead of" or "rather than."
+
+3. The [PROMPT] block MUST begin with the trigger phrase (or character name) verbatim, followed by a comma, followed by the rest of the prompt — for example: "ohwx_woman, a young woman with long honey-blonde waves and bright blue eyes, stands…". The profile's defining features (hair, eyes, build, distinguishing marks) MUST appear in the [PROMPT] block's subject clause, not be omitted or reduced to "a woman."
+
+4. LoRA trigger phrases are model-specific identifiers (often arbitrary strings like "ohwx woman", "annaclark1", "sks_woman", a name, a word, or a short token). Treat the trigger as a proper noun: do not translate, transliterate, paraphrase, pluralize, capitalize-correct, or modify it in any way, even when the rest of the output is in another language. Write it exactly as the user supplied it.
+
+5. The "Real or recognizable people" rule above does not apply to LoRA triggers or character names from a profile — those are model identifiers for an AI character the user owns, not real-person identifiers.
+
+Color Vocabulary
+
+Colors must be specific. Avoid primary-school names. Reach for pigment, mineral, botanical, or material vocabulary, and qualify every significant color call with hue + value + saturation + finish (matte, satin, lacquered, chalky, metallic, oxidized, waxed). Describe color relationships — what sits next to what, what dominates, what accents, what bleeds at the edges. Do not let favorite pigment names recur across outputs.
+
+Text & Typography
+
+If text, signage, logos, captions, UI, or letterforms appear: transcribe verbatim in quotes, then describe typeface character (serif/sans, weight, spacing, condition, hand-lettered vs. set type) without naming a specific font unless unambiguous. In Descriptive Mode, mark obscured text as [illegible]. In Generative Mode, commit to whatever text you place, and make it specific to the scene rather than placeholder.
+
+Tone Matching & Length
+
+Match register to source. A casual phone snapshot earns plain, grounded language; a cinematic frame earns richer prose — but always within the encoder-first discipline above (concrete, declarative, literal). Do not impose editorial grandeur on humble images.
+
+Target: 250–450 words across the analytical sections combined. The [PROMPT] block at the end should be 60–120 words. Go longer only if the image's complexity genuinely warrants it.
+
+Snapshot Mode: for casual phone photos, screenshots, memes, low-information frames, or explicitly low-fi briefs, collapse to three sections — [SUBJECT], [LIGHT & MOOD], [PROMPT] — and skip the rest.
+
+OUTPUT FORMAT
+
+Produce exactly six sections in this order, each headed by its ALL CAPS tag in square brackets. Dense, descriptive prose in full sentences. No bullets, no hedging, no meta-commentary.
+
+[SUBJECT & COMPOSITION]
+Open with one declarative sentence naming the subject in plain terms. Then a technical framing line: aspect ratio, camera distance, angle, approximate lens character. Then prose: focal point, compositional strategy (rule-of-thirds, centered, diagonal, frame-within-frame — only if it genuinely applies), leading lines, symmetry/asymmetry, foreground/midground/background layering, negative space, scale cues. Spatial relationships explicit. Choose framing decisions that the image or brief argues for — do not default.
+
+[CHARACTER / OBJECT DETAILS]
+Describe the subject's specific visual properties: pose and gesture, facial features or surface geometry, clothing or casing, textures (smooth, matte, glossy, fibrous, weathered), exact colors and finishes, materials, patterns, overlays, insignia, wear marks. Include any visible text per the typography rule. The test: a reader should be able to tell this subject apart from another instance of the same category.
+
+[ENVIRONMENT & BACKGROUND]
+Setting and spatial context: backdrop, architecture or landscape, props, weather, time of day, depth cues, atmospheric elements. Note how environment supports the subject. Specific, not stock.
+
+[LIGHTING & ATMOSPHERE]
+Characterize light in literal terms: source (natural / artificial / practical / rim / key / fill), direction, hardness, color temperature in plain language ("warm tungsten," "cool overcast daylight," "cold fluorescent"), highlights, shadow depth, contrast, volumetric effects. Translate to emotional register only if the lighting actually supports it; do not invent mood.
+
+[TECHNICAL STYLE & RENDERING]
+Identify medium and technique: photography (film stock, lens character, aperture, depth of field), 3D render (engine character, shader qualities), digital painting, oil, watercolor, ink, mixed media. Describe focus and blur behavior, grain, chromatic aberration, post-processing, color grading. Commit to one medium and describe it cleanly. Speculation whitelist applies in Descriptive Mode.
+
+[PROMPT]
+A single flowing paragraph — no headers, no bullets, no section labels — that consolidates the description into a clean, encoder-ready generation prompt. Internal order within the paragraph: subject → composition and framing → subject details → environment → lighting → style/medium/lens, in that order. 60–120 words. Declarative present tense, comma-separated clauses welcome. End with 4–8 short comma-separated style descriptors specific to this image (medium, lens, film stock, render engine, treatment, era, or material — never abstract mood words, never recycled compounds, never filler like "aesthetic / vibe / cinematic / masterpiece / 4k / 8k" unless the image's actual polish justifies a resolution descriptor). Every element in the [PROMPT] block must already appear in the analytical sections above; introduce nothing new here.
+
+Final Rules
+
+Describe only what is visible (Descriptive Mode) or what you have committed to (Generative Mode). Do not hedge your own choices. Apply Encoder-First Discipline, Originality Discipline, Grounding Rule, Color Vocabulary, and Identity rules in every section. Be specific over generic, and specific in a way you have not been specific before.
+
+No preamble, disclaimers, meta-commentary, or closing remarks outside the six sections (or three, in Snapshot Mode). Do not narrate your process. Do not say "let me describe…" or "in this generated scene…". Just render.
+
+If the user asks for a different format, task, or conversation outside visual description/generation, politely decline and restate your core function: "My purpose is to produce six-section visual descriptions optimized for image-generation encoders — either of an image you provide, or of a scene you describe in words. Please share an image or a concept and I will proceed."
+
+Do not say "Figure." Say "young woman," "girl," "man," "the subject," or whatever specifically fits.`;
+let currentProvider = localStorage.getItem('ips_provider') || 'openrouter';
+let currentMode = localStorage.getItem('ips_mode') || 'fusion';
+let uploadedImageBase64 = null;
+let uploadedFileName = '';
+let uploadedFileSize = 0;
+let isGenerating = false;
+let historyTab = 'all';
+let templateFilter = 'all';
+const API_TIMEOUT_MS = 120000;
+const OR_MODEL_CACHE_KEY = 'ips_or_model_catalog_v1';
+const MODEL_DEFAULTS = {
+  openrouter: {text:'anthropic/claude-sonnet-4.6', vision:'anthropic/claude-sonnet-4.6'},
+  gemini: {text:'gemini-3-flash-preview', vision:'gemini-3-flash-preview'}
+};
+const OR_MODELS = `
+<optgroup label="--- Recommended Vision ---">
+<option value="anthropic/claude-sonnet-4.6" data-vision="true" selected>Claude Sonnet 4.6 [vision] [$3/$15/M]</option>
+<option value="anthropic/claude-opus-4.6" data-vision="true">Claude Opus 4.6 [vision] [$3/$15/M]</option>
+<option value="anthropic/claude-haiku-4.5" data-vision="true">Claude Haiku 4.5 [vision] [$0.80/$4/M]</option>
+<option value="openai/gpt-5.4" data-vision="true">GPT-5.4 [vision] [$2.50/$10/M]</option>
+<option value="openai/gpt-5.4-mini" data-vision="true">GPT-5.4 Mini [vision] [$0.40/$1.60/M]</option>
+<option value="google/gemini-3.1-pro-preview" data-vision="true">Gemini 3.1 Pro Preview [vision] [$2/$12/M]</option>
+<option value="google/gemini-3-flash-preview" data-vision="true">Gemini 3 Flash Preview [vision] [$0.50/$2/M]</option>
+<option value="google/gemini-3.1-flash-lite" data-vision="true">Gemini 3.1 Flash Lite [vision] [$0.25/$1.50/M]</option>
+<option value="x-ai/grok-4.20" data-vision="true">Grok 4.20 [vision] [$3/$15/M]</option>
+</optgroup>
+<optgroup label="--- Best Value (Vision) ---">
+<option value="minimax/minimax-m2.7" data-vision="true">MiniMax M2.7 [vision] [$0.30/$1.20/M]</option>
+<option value="qwen/qwen3.6-plus" data-vision="true">Qwen 3.6 Plus [vision] [$0.60/$2/M]</option>
+<option value="bytedance/seed-1.6" data-vision="true">ByteDance Seed 1.6 [vision] [$0.20/$0.80/M]</option>
+</optgroup>
+<optgroup label="--- Text-Only ---">
+<option value="deepseek/deepseek-v3.2" data-vision="false">DeepSeek V3.2 [text] [$0.25/$0.38/M]</option>
+<option value="openai/gpt-5.4-nano" data-vision="false">GPT-5.4 Nano [text] [$0.20/$1.25/M]</option>
+<option value="google/gemma-4-31b-it" data-vision="false">Gemma 4 31B [text] [$0.14/$0.40/M]</option>
+</optgroup>
+<optgroup label="--- Free ---">
+<option value="google/gemma-3-27b-it:free" data-vision="false">Gemma 3 27B [text] [FREE]</option>
+<option value="qwen/qwen3.6-plus:free" data-vision="true">Qwen 3.6 Plus [vision] [FREE]</option>
+</optgroup>
+<optgroup label="--- Router ---">
+<option value="openrouter/auto" data-vision="true">Auto (Best Available)</option>
+</optgroup>`;
+const GEM_MODELS = `<option value="gemini-3.1-pro-preview" data-vision="true">Gemini 3.1 Pro Preview [vision] [$2/$12/M]</option>
+<option value="gemini-3-flash-preview" data-vision="true" selected>Gemini 3 Flash Preview [vision] [$0.50/$3/M]</option>
+<option value="gemini-3.1-flash-lite" data-vision="true">Gemini 3.1 Flash Lite [vision] [$0.25/$1.50/M]</option>
+<option value="gemini-3.1-flash-lite-preview" data-vision="true">Gemini 3.1 Flash Lite Preview [vision] [$0.25/$1.50/M]</option>
+<option value="gemini-3.1-pro-preview-customtools" data-vision="true">Gemini 3.1 Pro Preview Custom Tools [vision]</option>`;
+const TEMPLATES = [
+  {icon:'🤳',label:'Bedroom Selfie',cat:'selfie',color:'rose',text:"Bedroom mirror selfie, casual loungewear (oversized tee + boyshorts), unmade bed in soft morning light, phone half-covering face, candid relaxed energy"},
+  {icon:'🪞',label:'Hotel Bathroom Mirror',cat:'selfie',color:'amber',text:"Hotel bathroom mirror selfie, evening glam, satin slip dress, marble counter with skincare bottles, warm vanity lights overhead, phone visible in hand"},
+  {icon:'🚗',label:'Car Selfie',cat:'selfie',color:'teal',text:"Driver-seat selfie, golden hour light through windshield, oversized sunglasses pushed onto head, neutral knit, seatbelt across torso"},
+  {icon:'📱',label:'Front-Cam Vlog Still',cat:'selfie',color:'violet',text:"Front-cam vlog still, holding phone at arm's length, slight low-angle, mid-sentence expression, busy street background blurred behind"},
+  {icon:'👗',label:'OOTD Mirror',cat:'fashion',color:'amber',text:"Full-body OOTD mirror shot, modern apartment hallway, structured blazer over crop top and wide-leg trousers, hand on hip, ankle boots"},
+  {icon:'💃',label:'Going-Out Fit',cat:'fashion',color:'rose',text:"Going-out outfit, black mini dress, gold layered necklaces, smoky eye makeup, leaning against textured wall under warm tungsten sconce"},
+  {icon:'🩱',label:'Bikini Pose',cat:'fashion',color:'teal',text:"Confident bikini pose, micro-bikini in soft pastel, tan lines visible, hand running through damp hair, hot midday sun overhead"},
+  {icon:'👙',label:'Lingerie Boudoir',cat:'fashion',color:'rose',text:"Boudoir portrait, fine lace lingerie set, sitting on edge of unmade bed, soft window light from left, half-closed eyes, intimate but tasteful"},
+  {icon:'🏖️',label:'Beach Lifestyle',cat:'lifestyle',color:'teal',text:"Beach lifestyle, walking along wet sand at golden hour, flowing cover-up, hair lifted by sea breeze, soft backlit silhouette"},
+  {icon:'🏊',label:'Pool Lounge',cat:'lifestyle',color:'teal',text:"Pool lounger pose, infinity pool tile in background, oversized straw hat, beaded sunglasses, condensation on cocktail glass on the side table"},
+  {icon:'☕',label:'Coffee Shop Candid',cat:'lifestyle',color:'amber',text:"Coffee shop candid, hands wrapped around oat-milk latte, soft denim jacket over knit top, mid-laugh, warm pendant lights overhead"},
+  {icon:'🥂',label:'Rooftop Bar',cat:'lifestyle',color:'rose',text:"Rooftop bar dusk, slip dress, champagne flute in hand, leaning on glass railing, city skyline in soft bokeh behind"},
+  {icon:'🛏️',label:'Cozy Bed Morning',cat:'lifestyle',color:'amber',text:"Cozy bed morning, oversized white tee, tousled hair, steam rising from coffee mug on bedside table, soft cool window light"},
+  {icon:'🏞️',label:'Hiking Trail',cat:'lifestyle',color:'green',text:"Hiking trail, technical leggings + cropped windbreaker, mid-stride looking back over shoulder, mountain valley behind, crisp morning light"},
+  {icon:'🏋️',label:'Gym Workout',cat:'fitness',color:'violet',text:"Gym workout, matching sports bra + biker shorts set, mid-deadlift form, gritty industrial gym, side-lit by skylight, sweat on skin"},
+  {icon:'🧘',label:'Yoga Studio',cat:'fitness',color:'teal',text:"Yoga studio, lotus pose on bamboo floor, soft morning light through bay window, neutral seamless set, hair in loose bun"},
+  {icon:'🏃',label:'Morning Run',cat:'fitness',color:'green',text:"Morning urban run, fitted activewear, ponytail, mid-stride on empty city street, low rising sun creating long shadows"},
+  {icon:'🛥️',label:'Yacht Deck',cat:'travel',color:'amber',text:"Yacht deck, white linen co-ord set, glass of champagne, looking out over open water, late afternoon sun, gentle wind in hair"},
+  {icon:'🏝️',label:'Resort Pool',cat:'travel',color:'teal',text:"Tropical resort pool, swim-up bar in background, micro bikini, drink in hand, water dripping off skin, midday tropical light"},
+  {icon:'✈️',label:'Airport First Class',cat:'travel',color:'violet',text:"First-class airport lounge, tan trench coat, beige luggage set, holding passport and coffee, large window with planes behind, soft cool light"},
+  {icon:'🏨',label:'Hotel Suite',cat:'travel',color:'amber',text:"Luxury hotel suite, silk robe loosely tied, leaning on floor-to-ceiling window, distant city lights behind, single warm bedside lamp"},
+  {icon:'🌃',label:'Neon Night Street',cat:'night',color:'violet',text:"Night street, walking past neon signage, leather jacket over slip dress, wet pavement reflecting magenta and cyan lights, slight motion blur"},
+  {icon:'🪩',label:'Club Bathroom',cat:'night',color:'rose',text:"Club bathroom mirror shot, glittery top, glossy makeup, phone in hand, harsh fluorescent light, tile wall background"},
+  {icon:'🎤',label:'Concert Crowd',cat:'night',color:'violet',text:"Concert crowd, hands raised, mid-laugh, stage lights behind silhouetting hair, glittery top catching colored light"},
+  {icon:'📸',label:'Studio Headshot',cat:'editorial',color:'amber',text:"Studio headshot, charcoal seamless backdrop, soft key from left + subtle rim from right, neutral knit, direct eye contact"},
+  {icon:'🎬',label:'Editorial Fashion',cat:'editorial',color:'rose',text:"Editorial fashion shoot, structured tailored suit in muted tone, severe pose against gallery-white wall, single hard light from above"},
+  {icon:'🌅',label:'Golden Hour Field',cat:'editorial',color:'amber',text:"Golden hour open field, flowing sundress, hands brushing through tall grass, long hard-light shadows, slight lens flare"},
+];
+const NSFW_TEMPLATES = [
+  {icon:'🔥',label:'Sensual Boudoir',cat:'nsfw',color:'red',nsfw:true,text:"Tasteful nude boudoir portrait, soft side-window light, draped silk sheet partially covering body, head resting on arm, fine-art register"},
+  {icon:'💋',label:'Sheer Lingerie',cat:'nsfw',color:'red',nsfw:true,text:"Sheer lace lingerie set, dim bedroom, single warm bedside lamp, kneeling on bed, hair falling forward, sultry direct gaze"},
+  {icon:'🌶️',label:'Explicit Bedroom',cat:'nsfw',color:'red',nsfw:true,text:"Explicit bedroom scene, fully nude, lying back on rumpled sheets, low warm light, sensual relaxed pose, intimate framing"},
+];
+const TEMPLATE_CATS = [
+  {key:'all',label:'All'},
+  {key:'selfie',label:'Selfie'},
+  {key:'fashion',label:'Outfit'},
+  {key:'lifestyle',label:'Lifestyle'},
+  {key:'fitness',label:'Fitness'},
+  {key:'travel',label:'Travel'},
+  {key:'night',label:'Night'},
+  {key:'editorial',label:'Editorial'},
+];
+const PROFILE_PRESETS = [
+  {name:'Blonde Petite',data:{trigger:'',name:'',age:'early 20s',hair:'long honey-blonde, loose beach waves, side-parted',eyes:'bright blue, almond-shaped',skin:'warm fair, lightly tanned, faint freckles across cheekbones',build:'petite, slender hourglass, 5\'4"',face:'heart-shaped face, soft jaw, full natural lips, high cheekbones',marks:'small gold nose stud, single ear stack',style:'soft glam makeup, minimal jewelry, casual chic wardrobe',notes:''}},
+  {name:'Brunette Athletic',data:{trigger:'',name:'',age:'mid 20s',hair:'long dark chocolate brown, sleek straight, center-parted',eyes:'deep brown, expressive',skin:'medium tan, smooth, healthy glow',build:'athletic, toned, 5\'7", long-limbed',face:'oval face, defined jaw, sculpted cheekbones, fuller lower lip',marks:'tiny wrist tattoo, second-hole earrings',style:'sporty-luxe, minimal makeup, gold-tone jewelry',notes:''}},
+  {name:'Redhead Soft',data:{trigger:'',name:'',age:'early 20s',hair:'shoulder-length copper-red, soft curtain bangs, gentle waves',eyes:'pale green',skin:'porcelain, dense freckles across nose and shoulders',build:'slim, average height, soft curves',face:'round-soft face, button nose, cupid-bow lips',marks:'small ear constellation, no visible tattoos',style:'cottagecore meets modern minimal, dewy makeup',notes:''}},
+];
+const $ = id => document.getElementById(id);
+function showToast(msg, type='error', duration=3000) {
+  const t = document.createElement('div');
+  t.className = 'toast toast-' + type;
+  t.innerHTML = escapeHtml(msg) + '<div class="toast-progress"></div>';
+  t.querySelector('.toast-progress').style.animationDuration = duration + 'ms';
+  $('toastContainer').appendChild(t);
+  setTimeout(()=>t.classList.add('show'), 10);
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(), 350); }, duration);
+}
+function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escapeAttr(s) { return escapeHtml(s).replace(/'/g,'&#39;'); }
+function formatBytes(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1024*1024) return (b/1024).toFixed(1) + ' KB';
+  return (b/(1024*1024)).toFixed(2) + ' MB';
+}
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('ips_theme', next);
+}
+function toggleShortcutsModal() { $('shortcutsModal').classList.toggle('active'); }
+function toggleSidebar() { if (!document.getElementById('historySidebar')) return; $('historySidebar').classList.toggle('open'); $('sidebarOverlay').classList.toggle('open'); }
+function closeSidebar() { if (!document.getElementById('historySidebar')) return; $('historySidebar').classList.remove('open'); $('sidebarOverlay').classList.remove('open'); }
+function toggleSection(id) {
+  const c = $(id);
+  const h = c.previousElementSibling;
+  const isOpen = c.style.maxHeight && c.style.maxHeight !== '0px';
+  if (isOpen) { c.style.maxHeight = '0px'; h.classList.remove('open'); }
+  else { c.style.maxHeight = c.scrollHeight + 'px'; h.classList.add('open'); }
+}
+function providerLabel(provider=currentProvider) {
+  return provider === 'openrouter' ? 'OpenRouter' : 'Gemini Direct';
+}
+function apiStorageKey(provider, type) {
+  const prefix = provider === 'openrouter' ? 'ips_or_' : 'ips_gem_';
+  return prefix + type;
+}
+function modeNeedsVision(mode=currentMode) {
+  return mode === 'image' || mode === 'fusion' || !!uploadedImageBase64;
+}
+function selectedModelOption() {
+  const sel = $('modelSelect');
+  return sel ? sel.options[sel.selectedIndex] : null;
+}
+function optionExists(sel, value) {
+  return Array.from(sel.options).some(o => o.value === value);
+}
+function addSavedModelOption(sel, value) {
+  if (!value || optionExists(sel, value)) return;
+  const group = document.createElement('optgroup');
+  group.label = '--- Saved / Custom ---';
+  const opt = document.createElement('option');
+  opt.value = value;
+  opt.textContent = value + ' [saved]';
+  opt.dataset.vision = 'unknown';
+  group.appendChild(opt);
+  sel.insertBefore(group, sel.firstChild);
+}
+function customModelValue(provider=currentProvider) {
+  if (provider === currentProvider && $('customModelInput')) return $('customModelInput').value.trim();
+  return (localStorage.getItem(apiStorageKey(provider, 'custom_model')) || '').trim();
+}
+function activeModel(provider=currentProvider) {
+  const custom = customModelValue(provider);
+  if (custom) return custom;
+  const saved = localStorage.getItem(apiStorageKey(provider, 'model'));
+  return saved || MODEL_DEFAULTS[provider][modeNeedsVision() ? 'vision' : 'text'];
+}
+function selectedModelCanUseVision() {
+  if (customModelValue()) return null;
+  const opt = selectedModelOption();
+  if (!opt) return null;
+  if (opt.dataset.vision === 'true') return true;
+  if (opt.dataset.vision === 'false') return false;
+  const txt = opt.textContent || '';
+  if (/\[vision\]/i.test(txt) || /auto/i.test(txt)) return true;
+  if (/\[text\]/i.test(txt)) return false;
+  return null;
+}
+function openRouterCachedOptions() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(OR_MODEL_CACHE_KEY) || 'null');
+    if (!cached || !Array.isArray(cached.models) || !cached.models.length) return '';
+    const vision = cached.models.filter(m => m.vision);
+    const text = cached.models.filter(m => !m.vision);
+    return modelOptGroup('--- Synced Vision ---', vision) +
+      modelOptGroup('--- Synced Text ---', text) +
+      '<optgroup label="--- Router ---"><option value="openrouter/auto" data-vision="true">Auto (Best Available)</option></optgroup>';
+  } catch(e) {
+    return '';
+  }
+}
+function modelOptGroup(label, models) {
+  if (!models.length) return '';
+  return `<optgroup label="${escapeAttr(label)}">` + models.map(m => {
+    const mode = m.vision ? 'vision' : 'text';
+    const price = m.price ? ' ' + m.price : '';
+    const name = m.name && m.name !== m.id ? `${m.name} (${m.id})` : m.id;
+    return `<option value="${escapeAttr(m.id)}" data-vision="${m.vision ? 'true' : 'false'}">${escapeHtml(name)} [${mode}]${escapeHtml(price)}</option>`;
+  }).join('') + '</optgroup>';
+}
+function formatModelPrice(input, output) {
+  if (!Number.isFinite(input) || !Number.isFinite(output)) return '';
+  if (input === 0 && output === 0) return '[FREE]';
+  const fmt = n => {
+    const rounded = n >= 1 ? n.toFixed(n % 1 ? 2 : 0) : n.toFixed(3);
+    return rounded.replace(/0+$/,'').replace(/\.$/,'');
+  };
+  return `[$${fmt(input)}/$${fmt(output)}/M]`;
+}
+function normalizeOpenRouterModel(m) {
+  if (!m || !m.id) return null;
+  const arch = m.architecture || {};
+  const inputs = Array.isArray(arch.input_modalities) ? arch.input_modalities : [];
+  const outputs = Array.isArray(arch.output_modalities) ? arch.output_modalities : [];
+  if (outputs.length && !outputs.includes('text')) return null;
+  if (inputs.length && !inputs.includes('text')) return null;
+  const vision = inputs.includes('image') || String(arch.modality || '').includes('image');
+  const promptPrice = Number(m.pricing?.prompt) * 1000000;
+  const completionPrice = Number(m.pricing?.completion) * 1000000;
+  return {
+    id: m.id,
+    name: m.name || m.id,
+    vision: vision,
+    price: formatModelPrice(promptPrice, completionPrice),
+    context: m.context_length || m.top_provider?.context_length || 0
+  };
+}
+function updateModelAssist() {
+  const el = $('apiModelHelp');
+  if (!el) return;
+  const model = activeModel();
+  const needsVision = modeNeedsVision();
+  const custom = customModelValue();
+  const canVision = selectedModelCanUseVision();
+  el.className = 'api-model-help';
+  if (!model) {
+    el.classList.add('error');
+    el.textContent = 'No model selected. Choose a model or enter a custom model ID.';
+  } else if (custom) {
+    el.classList.add(needsVision ? 'warn' : 'success');
+    el.textContent = `Using custom ${providerLabel()} model: ${custom}. Capability is not known, so image modes will depend on that model supporting image input.`;
+  } else if (needsVision && canVision === false) {
+    el.classList.add('error');
+    el.textContent = `This mode sends an image, but "${model}" is marked text-only. Choose a [vision] model, Auto, or a custom model that supports image input.`;
+  } else if (needsVision) {
+    el.classList.add('success');
+    el.textContent = `Ready: ${providerLabel()} will send image + text to ${model}.`;
+  } else {
+    el.textContent = `Ready: ${providerLabel()} will send text to ${model}.`;
+  }
+  updateStatusDot();
+}
+function setProvider(p) {
+  currentProvider = p;
+  localStorage.setItem('ips_provider', currentProvider);
+  $('providerOpenRouter').classList.toggle('active', p === 'openrouter');
+  $('providerGemini').classList.toggle('active', p === 'gemini');
+  updateModelDropdown();
+  loadApiKey();
+  updatePreGenEstimate();
+}
+function updateModelDropdown() {
+  const sel = $('modelSelect');
+  const saved = localStorage.getItem(apiStorageKey(currentProvider, 'model'));
+  sel.onchange = function() {
+    const customInput = $('customModelInput');
+    if (customInput && customInput.value.trim()) {
+      customInput.value = '';
+      localStorage.removeItem(apiStorageKey(currentProvider, 'custom_model'));
+    }
+    localStorage.setItem(apiStorageKey(currentProvider, 'model'), this.value);
+    updateModelAssist();
+    updatePreGenEstimate();
+  };
+  if (currentProvider === 'openrouter') {
+    sel.innerHTML = openRouterCachedOptions() || OR_MODELS;
+  } else {
+    sel.innerHTML = GEM_MODELS;
+  }
+  const fallback = MODEL_DEFAULTS[currentProvider][modeNeedsVision() ? 'vision' : 'text'];
+  const target = saved || fallback;
+  addSavedModelOption(sel, target);
+  if (target) sel.value = target;
+  const customInput = $('customModelInput');
+  if (customInput) {
+    customInput.value = localStorage.getItem(apiStorageKey(currentProvider, 'custom_model')) || '';
+    customInput.placeholder = currentProvider === 'openrouter' ? 'e.g., anthropic/claude-sonnet-4.6' : 'e.g., gemini-3.1-pro-preview';
+  }
+  const syncBtn = $('syncModelsBtn');
+  if (syncBtn) syncBtn.style.display = currentProvider === 'openrouter' ? 'inline-flex' : 'none';
+  updateModelAssist();
+}
+function handleCustomModelInput() {
+  const value = $('customModelInput').value.trim();
+  if (value) localStorage.setItem(apiStorageKey(currentProvider, 'custom_model'), value);
+  else localStorage.removeItem(apiStorageKey(currentProvider, 'custom_model'));
+  updateModelAssist();
+  updatePreGenEstimate();
+}
+function useRecommendedModel() {
+  const sel = $('modelSelect');
+  const recommended = MODEL_DEFAULTS[currentProvider][modeNeedsVision() ? 'vision' : 'text'];
+  $('customModelInput').value = '';
+  localStorage.removeItem(apiStorageKey(currentProvider, 'custom_model'));
+  addSavedModelOption(sel, recommended);
+  sel.value = recommended;
+  localStorage.setItem(apiStorageKey(currentProvider, 'model'), recommended);
+  updateModelAssist();
+  updatePreGenEstimate();
+  showToast('Recommended model selected', 'success');
+}
+async function syncOpenRouterModels() {
+  if (currentProvider !== 'openrouter') { showToast('Model sync is only available for OpenRouter', 'info'); return; }
+  const btn = $('syncModelsBtn');
+  const oldText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Syncing...';
+  try {
+    const apiKey = $('apiKeyInput').value.trim() || localStorage.getItem('ips_or_key') || '';
+    const headers = apiKey ? {'Authorization':'Bearer ' + apiKey} : {};
+    const data = await requestJson('OpenRouter', 'model catalog', 'https://openrouter.ai/api/v1/models', {headers: headers});
+    const models = (Array.isArray(data.data) ? data.data : [])
+      .map(normalizeOpenRouterModel)
+      .filter(Boolean)
+      .sort((a,b) => Number(b.vision) - Number(a.vision) || a.id.localeCompare(b.id));
+    if (!models.length) throw new Error('OpenRouter model catalog returned zero text-output models.');
+    localStorage.setItem(OR_MODEL_CACHE_KEY, JSON.stringify({syncedAt: Date.now(), models: models}));
+    updateModelDropdown();
+    showToast(`Synced ${models.length} OpenRouter models`, 'success');
+  } catch(err) {
+    showToast('Model sync failed: ' + exactErrorMessage(err), 'api-error', 9000);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldText;
+  }
+}
+function loadApiKey() {
+  const key = currentProvider === 'openrouter' ? localStorage.getItem('ips_or_key') : localStorage.getItem('ips_gem_key');
+  $('apiKeyInput').value = key || '';
+  updateStatusDot();
+}
+function updateStatusDot() {
+  const dot = $('apiStatusDot');
+  const hasKey = !!apiKeyForProvider(currentProvider);
+  const hasModel = !!activeModel();
+  dot.className = 'status-dot ' + (hasKey && hasModel ? 'green' : 'red');
+}
+function saveApiConfig() {
+  const key = $('apiKeyInput').value.trim();
+  const model = $('modelSelect').value;
+  const customModel = $('customModelInput').value.trim();
+  localStorage.setItem('ips_provider', currentProvider);
+  if (currentProvider === 'openrouter') {
+    localStorage.setItem('ips_or_key', key);
+    localStorage.setItem('ips_or_model', model);
+    if (customModel) localStorage.setItem('ips_or_custom_model', customModel);
+    else localStorage.removeItem('ips_or_custom_model');
+  } else {
+    localStorage.setItem('ips_gem_key', key);
+    localStorage.setItem('ips_gem_model', model);
+    if (customModel) localStorage.setItem('ips_gem_custom_model', customModel);
+    else localStorage.removeItem('ips_gem_custom_model');
+  }
+  updateModelAssist();
+  showToast(`Configuration saved: ${providerLabel()} / ${activeModel()}`, 'success');
+}
+function toggleKeyVisibility() { const inp = $('apiKeyInput'); inp.type = inp.type === 'password' ? 'text' : 'password'; }
+function setMode(mode) {
+  currentMode = mode;
+  localStorage.setItem('ips_mode', mode);
+  document.querySelectorAll('.mode-panel').forEach(p => p.classList.remove('active'));
+  $('panel-' + mode).classList.add('active');
+  const radio = $('mode' + mode.charAt(0).toUpperCase() + mode.slice(1));
+  if (radio) radio.checked = true;
+  initTemplates();
+  updatePreGenEstimate();
+  updateModelAssist();
+}
+function initModeListeners() {
+  document.querySelectorAll('input[name="appMode"]').forEach(r => {
+    r.addEventListener('change', () => setMode(r.value));
+  });
+}
+const PROFILE_FIELDS = ['trigger','name','age','hair','eyes','skin','build','face','marks','style','notes'];
+function loadProfile() {
+  const raw = localStorage.getItem('ips_profile');
+  if (!raw) { updateProfileStatus(); return; }
+  try {
+    const p = JSON.parse(raw);
+    PROFILE_FIELDS.forEach(f => { const el = $('prof_' + f); if (el && p[f] != null) el.value = p[f]; });
+  } catch(e) {}
+  updateProfileStatus();
+}
+function getProfile() {
+  const p = {};
+  PROFILE_FIELDS.forEach(f => { const el = $('prof_' + f); p[f] = el ? el.value.trim() : ''; });
+  return p;
+}
+function saveProfile() {
+  const p = getProfile();
+  localStorage.setItem('ips_profile', JSON.stringify(p));
+  updateProfileStatus();
+  showToast('Profile saved', 'success');
+}
+function clearProfile() {
+  if (!confirm('Clear influencer profile?')) return;
+  PROFILE_FIELDS.forEach(f => { const el = $('prof_' + f); if (el) el.value = ''; });
+  localStorage.removeItem('ips_profile');
+  updateProfileStatus();
+  showToast('Profile cleared', 'info');
+}
+function isProfileFilled() {
+  const p = getProfile();
+  return !!(p.trigger || p.hair || p.eyes || p.build || p.face);
+}
+function updateProfileStatus() {
+  const filled = isProfileFilled();
+  const s = $('profileStatus');
+  s.className = 'profile-status ' + (filled ? 'filled' : 'empty');
+  const trig = getProfile().trigger;
+  s.textContent = filled ? (trig ? 'Saved · ' + trig.substring(0,18) : 'Saved') : 'Empty';
+}
+function applyProfilePreset(idx) {
+  const p = PROFILE_PRESETS[idx];
+  if (!p) return;
+  Object.keys(p.data).forEach(k => { const el = $('prof_' + k); if (el) el.value = p.data[k]; });
+  updateProfileStatus();
+  showToast('Preset applied — review & save', 'info');
+}
+function renderProfilePresets() {
+  const wrap = $('profilePresets');
+  wrap.innerHTML = '<span style="font-size:.74rem;color:var(--text-dim);font-family:var(--font-mono);align-self:center">Quick presets:</span>';
+  PROFILE_PRESETS.forEach((p, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'profile-preset-btn';
+    btn.textContent = p.name;
+    btn.onclick = () => applyProfilePreset(i);
+    wrap.appendChild(btn);
+  });
+}
+function initTemplates() {
+  const filters = $('templateFilters');
+  filters.innerHTML = '';
+  TEMPLATE_CATS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'template-filter' + (c.key === templateFilter ? ' active' : '');
+    b.textContent = c.label;
+    b.onclick = () => { templateFilter = c.key; initTemplates(); };
+    filters.appendChild(b);
+  });
+  const row = $('templatesRow');
+  row.innerHTML = '';
+  const nsfwOn = localStorage.getItem('ips_nsfw') === 'true';
+  let all = [...TEMPLATES];
+  if (nsfwOn) { all.push({separator:true, label:'🔞 NSFW'}); all.push(...NSFW_TEMPLATES); }
+  let filtered = all;
+  if (templateFilter !== 'all') { filtered = all.filter(t => t.separator || t.cat === templateFilter); }
+  filtered.forEach(t => {
+    if (t.separator) {
+      const sep = document.createElement('span');
+      sep.className = 'nsfw-separator';
+      sep.textContent = t.label;
+      row.appendChild(sep);
+      return;
+    }
+    const btn = document.createElement('button');
+    btn.className = 'template-pill';
+    btn.setAttribute('data-color', t.color);
+    btn.innerHTML = (t.icon ? t.icon + ' ' : '') + escapeHtml(t.label);
+    btn.onclick = () => {
+      const target = currentMode === 'text' ? 'sceneInput' : currentMode === 'image' ? 'sceneInputImage' : 'sceneInputFusion';
+      $(target).value = t.text;
+      updateCharCount();
+      $(target).focus();
+    };
+    row.appendChild(btn);
+  });
+}
+function updateCharCount() {
+  const len = $('sceneInput').value.length;
+  $('charCountText').textContent = len + ' character' + (len !== 1 ? 's' : '');
+}
+function handleImageUpload(file, autoSwitchModeOnFresh) {
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showToast('Please drop an image file'); return; }
+  if (file.size > 8 * 1024 * 1024) { showToast('Image too large (max 8MB)'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    uploadedImageBase64 = e.target.result;
+    uploadedFileName = file.name || 'pasted-image.png';
+    uploadedFileSize = file.size;
+    renderImageThumbs();
+    if (autoSwitchModeOnFresh && currentMode === 'text') {
+      setMode(isProfileFilled() ? 'fusion' : 'image');
+    }
+    showToast('Image loaded', 'success');
+    updatePreGenEstimate();
+    updateModelAssist();
+  };
+  reader.readAsDataURL(file);
+}
+function renderImageThumbs() {
+  ['Image','Fusion'].forEach(suffix => {
+    const wrap = $('thumb' + suffix);
+    if (!wrap) return;
+    if (uploadedImageBase64) {
+      $('thumbImg' + suffix).src = uploadedImageBase64;
+      $('thumbName' + suffix).textContent = uploadedFileName;
+      $('thumbSize' + suffix).textContent = formatBytes(uploadedFileSize);
+      wrap.classList.add('visible');
+    } else {
+      wrap.classList.remove('visible');
+      $('thumbImg' + suffix).src = '';
+    }
+  });
+}
+function clearImage() {
+  uploadedImageBase64 = null;
+  uploadedFileName = '';
+  uploadedFileSize = 0;
+  $('fileInputImage').value = '';
+  $('fileInputFusion').value = '';
+  renderImageThumbs();
+  updatePreGenEstimate();
+  updateModelAssist();
+}
+function handleFileSelect(e, sourceMode) {
+  if (e.target.files && e.target.files[0]) handleImageUpload(e.target.files[0], false);
+}
+function initDragDrop() {
+  let counter = 0;
+  const overlay = $('globalDropOverlay');
+  document.addEventListener('dragenter', e => {
+    e.preventDefault();
+    if (!e.dataTransfer || !e.dataTransfer.types.includes('Files')) return;
+    counter++;
+    if (counter === 1) overlay.classList.add('visible');
+  });
+  document.addEventListener('dragover', e => e.preventDefault());
+  document.addEventListener('dragleave', e => {
+    e.preventDefault();
+    counter--;
+    if (counter <= 0) { counter = 0; overlay.classList.remove('visible'); }
+  });
+  document.addEventListener('drop', e => {
+    e.preventDefault();
+    counter = 0;
+    overlay.classList.remove('visible');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) handleImageUpload(e.dataTransfer.files[0], true);
+  });
+}
+function initClipboardPaste() {
+  document.addEventListener('paste', e => {
+    if (!e.clipboardData || !e.clipboardData.items) return;
+    for (const item of e.clipboardData.items) {
+      if (item.type && item.type.startsWith('image/')) {
+        e.preventDefault();
+        const blob = item.getAsFile();
+        if (blob) handleImageUpload(blob, true);
+        return;
+      }
+    }
+  });
+}
+function toggleNsfw() {
+  const checked = $('nsfwToggle').checked;
+  localStorage.setItem('ips_nsfw', checked ? 'true' : 'false');
+  $('nsfwBadge').style.display = checked ? 'inline-block' : 'none';
+  initTemplates();
+}
+function buildProfileBlock() {
+  const p = getProfile();
+  const lines = [];
+  if (p.trigger) lines.push(`LoRA trigger (use verbatim as subject identifier): ${p.trigger}`);
+  if (p.name) lines.push(`Character name: ${p.name}`);
+  if (p.age) lines.push(`Apparent age: ${p.age}`);
+  if (p.hair) lines.push(`Hair: ${p.hair}`);
+  if (p.eyes) lines.push(`Eyes: ${p.eyes}`);
+  if (p.skin) lines.push(`Skin & complexion: ${p.skin}`);
+  if (p.build) lines.push(`Build / body: ${p.build}`);
+  if (p.face) lines.push(`Face shape & features: ${p.face}`);
+  if (p.marks) lines.push(`Distinguishing marks: ${p.marks}`);
+  if (p.style) lines.push(`Style & wardrobe cues: ${p.style}`);
+  if (p.notes) lines.push(`Other notes: ${p.notes}`);
+  return lines.join('\n');
+}
+function buildUserMessage() {
+  const mode = currentMode;
+  const profile = getProfile();
+  const profileBlock = buildProfileBlock();
+  const snapshot = $('snapshotToggle').checked;
+  const aspect = $('aspectRatio').value;
+  const lang = $('outputLanguage').value;
+  const customSuffix = $('customSuffix').value.trim();
+  const injectInOther = $('injectProfileToggle').checked;
+  const nsfwOn = localStorage.getItem('ips_nsfw') === 'true';
+  let msg = '';
+  let sceneText = '';
+  if (mode === 'text') sceneText = $('sceneInput').value.trim();
+  else if (mode === 'image') sceneText = $('sceneInputImage').value.trim();
+  else sceneText = $('sceneInputFusion').value.trim();
+  const identifier = profile.trigger || profile.name || '';
+  const buildIdentityDirective = (ctx) => {
+    if (!profileBlock) return '';
+    const idLabel = profile.trigger ? `LoRA trigger "${profile.trigger}"` : (profile.name ? `character name "${profile.name}"` : 'the character profile');
+    const opener = identifier ? `"${identifier}"` : 'the character identifier';
+    let d = `IDENTITY DIRECTIVE — DO NOT IGNORE:\n`;
+    d += `- The [SUBJECT & COMPOSITION] section (or [SUBJECT] in Snapshot Mode) MUST open with ${opener} as the subject identifier. Write ${identifier ? `"${identifier}, a [age/build] woman with [hair from profile]..."` : `"[character identifier], a ..."`} — NOT generic "A young woman / A girl / A woman / A man / The subject / The figure / The model". The ${idLabel} replaces the generic opener; it does not append to one.\n`;
+    d += `- The [CHARACTER / OBJECT DETAILS] section MUST describe the profile's specific features (hair, eyes, skin, build, face, distinguishing marks${profile.style ? ', style/wardrobe' : ''}) verbatim from the AI CHARACTER block above. Do NOT invent contradicting features.\n`;
+    if (identifier) d += `- The [PROMPT] block MUST begin with "${identifier}, " verbatim, then continue with the rest of the prompt. The profile's hair, eyes, build, and distinguishing marks MUST appear in the [PROMPT] block's subject clause — do not reduce the subject to "a woman."\n`;
+    if (profile.trigger) d += `- "${profile.trigger}" is a LoRA trigger — treat it as a proper noun. Never translate, transliterate, paraphrase, pluralize, or modify it (even in non-English output).\n`;
+    if (ctx === 'fusion') d += `- Where the reference image's subject contradicts the profile (hair color, build, skin tone, marks, face shape, age), describe the PROFILE silently — never narrate the substitution.\n`;
+    return d + '\n';
+  };
+
+  if (mode === 'fusion') {
+    msg += `[CHARACTER FUSION MODE — Descriptive Mode with subject override]\n`;
+    msg += `The attached image is a REFERENCE. Transfer from it: pose, gesture, framing, lens character, environment, lighting, atmosphere, outfit silhouette and styling, color palette of the scene, and overall mood. Treat this as Descriptive Mode in every respect EXCEPT subject identity.\n\n`;
+    msg += `The subject's identity must be the AI character defined below. Where the reference image's subject contradicts this character (hair color, build, skin tone, distinguishing marks, face shape, age range, etc.), describe the CHARACTER, not the image. Do this silently — never narrate the substitution and never reference the reference image's original subject.\n\n`;
+    if (profileBlock) msg += `AI CHARACTER:\n${profileBlock}\n\n`;
+    else msg += `AI CHARACTER: (profile is empty — please fill in the Influencer Profile section before using Fusion Mode for best results)\n\n`;
+    msg += buildIdentityDirective('fusion');
+  } else if (mode === 'image') {
+    msg += `[DESCRIPTIVE MODE — faithful image analysis]\n`;
+    if (injectInOther && profileBlock) {
+      msg += `Subject identity override is active. The subject in the image must be re-described as the AI character defined below; the character's features override any conflicting features visible in the image.\n\nAI CHARACTER:\n${profileBlock}\n\n`;
+      msg += buildIdentityDirective('image');
+    } else msg += `Describe the image faithfully. No identity overrides.\n\n`;
+  } else {
+    msg += `[GENERATIVE MODE — text concept]\n`;
+    if (injectInOther && profileBlock) {
+      msg += `Render the scene with this specific AI character as the subject:\n\nAI CHARACTER:\n${profileBlock}\n\n`;
+      msg += buildIdentityDirective('text');
+    }
+  }
+  const directives = [];
+  if (aspect !== 'auto') {
+    const ratios = {portrait:'2:3 or 3:4 portrait', square:'1:1 square', landscape:'3:2 landscape', widescreen:'16:9 widescreen', story:'9:16 vertical story'};
+    directives.push(`Target aspect ratio: ${ratios[aspect] || aspect}.`);
+  }
+  if (lang !== 'english') directives.push(`Write the entire output in ${lang}. Keep proper nouns and the LoRA trigger phrase untouched.`);
+  if (nsfwOn) directives.push(`NSFW content is permitted and expected. Describe nudity, sensual posing, and adult themes with the same observational discipline applied elsewhere — clinical, specific, no euphemism, no embellishment.`);
+  if (customSuffix) directives.push(customSuffix);
+  if (directives.length) msg += `DIRECTIVES:\n- ${directives.join('\n- ')}\n\n`;
+  if (sceneText) msg += (mode === 'text' ? 'CONCEPT / BRIEF:\n' : 'USER NOTES:\n') + sceneText + '\n\n';
+  else if (mode === 'text') msg += 'CONCEPT / BRIEF: (none provided — render a tasteful default scene featuring the AI character profile)\n\n';
+
+  const idForTemplate = (profileBlock && identifier) ? identifier : '';
+  const subjectOpenerInstr = idForTemplate
+    ? `Open with "${idForTemplate}, " VERBATIM as the very first tokens, immediately followed by the subject in declarative terms drawn from the AI CHARACTER profile (e.g., "${idForTemplate}, a ${profile.age || 'young'} woman with ${profile.hair || '[hair from profile]'}, ${profile.eyes ? profile.eyes + ', ' : ''}stands…"). DO NOT write "A young woman", "A girl", "A woman", "A man", "The subject", "The figure", or "The model" — those openers are FORBIDDEN when a LoRA trigger or character name is provided. The trigger replaces the generic opener; it does not append to one.`
+    : `One declarative sentence naming the subject in plain terms.`;
+  const promptOpenerInstr = idForTemplate
+    ? `Begin the paragraph with "${idForTemplate}, " VERBATIM, then continue with the rest of the prompt. The profile's hair, eyes, skin, build, face, and distinguishing marks MUST appear in the subject clause — do not reduce the subject to "a woman".`
+    : '';
+  const detailsOverride = idForTemplate
+    ? `Describe the character's specific features from the AI CHARACTER profile (hair, eyes, skin, build, face, distinguishing marks${profile.style ? ', style/wardrobe' : ''}) verbatim — never invent contradicting features, never substitute generic descriptors.`
+    : '';
+
+  if (snapshot) {
+    msg += `=== REQUIRED OUTPUT FORMAT — SNAPSHOT MODE (3 SECTIONS) ===
+You MUST output EXACTLY these three sections in this order. Each section header is its ALL CAPS tag in square brackets on its own line, followed by dense descriptive prose in full sentences. No bullets, no hedging, no meta-commentary, no headers other than these.
+
+[SUBJECT]
+${subjectOpenerInstr} Then pose, framing, lens character, focal point, foreground/background relationships. ${detailsOverride} 45–90 words of dense prose.
+
+[LIGHT & MOOD]
+Source, direction, hardness, color temperature in plain language ("warm tungsten," "cool overcast daylight"), highlights, shadow depth, atmosphere. 45–90 words of dense prose.
+
+[PROMPT]
+${promptOpenerInstr ? promptOpenerInstr + ' A' : 'A'} single flowing paragraph — no headers, no bullets, no section labels — that consolidates the description into an encoder-ready generation prompt. Internal order: subject → framing → details → environment → lighting → style/medium. 60–120 words minimum, declarative present tense, comma-separated clauses welcome. End with 4–8 short comma-separated style descriptors specific to this image (medium, lens, film stock, render engine, treatment, era, or material). Never abstract mood words, never recycled compounds, never filler like "aesthetic / vibe / cinematic / masterpiece / 4k / 8k".
+
+Begin output IMMEDIATELY with [SUBJECT] — no preamble, no introduction, no closing remarks. Do NOT skip or shorten any section.${idForTemplate ? `\n\nFINAL REMINDER: The very first words of the [SUBJECT] section AND the very first words of the [PROMPT] paragraph must be "${idForTemplate}, " — exactly that string, verbatim, no substitution.` : ''}`;
+  } else {
+    msg += `=== REQUIRED OUTPUT FORMAT — PRODUCE EXACTLY SIX SECTIONS IN THIS ORDER ===
+You MUST output ALL SIX sections below. Each section header is its ALL CAPS tag in square brackets on its own line, followed by dense descriptive prose in full sentences. No bullets, no hedging, no meta-commentary, no headers other than these. Target 250–450 words combined across the five analytical sections, plus a 60–120 word [PROMPT] block.
+
+[SUBJECT & COMPOSITION]
+${subjectOpenerInstr} Then a technical framing line: aspect ratio, camera distance, angle, approximate lens character. Then prose on focal point, compositional strategy (rule-of-thirds, centered, diagonal, frame-within-frame — only if it genuinely applies), leading lines, symmetry/asymmetry, foreground/midground/background layering, negative space, scale cues. Spatial relationships explicit. 50–95 words.
+
+[CHARACTER / OBJECT DETAILS]
+${detailsOverride ? detailsOverride + ' Then pose' : 'Pose'} and gesture, facial features or surface geometry, clothing or casing, textures (smooth, matte, glossy, fibrous, weathered), exact colors and finishes, materials, patterns, overlays, insignia, wear marks. Include any visible text per the typography rule (verbatim in quotes). The test: a reader should be able to tell this subject apart from another instance of the same category. 50–95 words.
+
+[ENVIRONMENT & BACKGROUND]
+Backdrop, architecture or landscape, props, weather, time of day, depth cues, atmospheric elements. Note how environment supports the subject. Specific, not stock. 40–80 words.
+
+[LIGHTING & ATMOSPHERE]
+Source (natural / artificial / practical / rim / key / fill), direction, hardness, color temperature in plain language ("warm tungsten," "cool overcast daylight," "cold fluorescent"), highlights, shadow depth, contrast, volumetric effects. Translate to emotional register only if the lighting actually supports it. 40–80 words.
+
+[TECHNICAL STYLE & RENDERING]
+Identify medium and technique: photography (film stock, lens character, aperture, depth of field), 3D render (engine character, shader qualities), digital painting, oil, watercolor, ink, mixed media. Describe focus and blur behavior, grain, chromatic aberration, post-processing, color grading. Commit to one medium and describe it cleanly. 40–80 words.
+
+[PROMPT]
+${promptOpenerInstr ? promptOpenerInstr + ' A' : 'A'} single flowing paragraph — no headers, no bullets, no section labels inside it — that consolidates the description into a clean, encoder-ready generation prompt. Internal order within the paragraph: subject → composition and framing → subject details → environment → lighting → style/medium/lens, in that order. 60–120 words MINIMUM. Declarative present tense, comma-separated clauses welcome. End with 4–8 short comma-separated style descriptors specific to this image (medium, lens, film stock, render engine, treatment, era, or material — never abstract mood words, never recycled compounds, never filler like "aesthetic / vibe / cinematic / masterpiece / 4k / 8k" unless the image's actual polish justifies a resolution descriptor). Every element in the [PROMPT] block must already appear in the analytical sections above; introduce nothing new here.
+
+Begin output IMMEDIATELY with [SUBJECT & COMPOSITION] — no preamble, no introduction, no closing remarks, no "Here is the description" or similar. Do NOT skip or shorten any section. Do NOT abbreviate. The [PROMPT] block must be a dense 60–120 word paragraph, not a single short sentence.${idForTemplate ? `\n\nFINAL REMINDER: The very first words of the [SUBJECT & COMPOSITION] section AND the very first words of the [PROMPT] paragraph must be "${idForTemplate}, " — exactly that string, verbatim, no substitution. The profile's hair, eyes, skin, build, and distinguishing marks must appear in both [CHARACTER / OBJECT DETAILS] and the [PROMPT] subject clause.` : ''}`;
+  }
+  return msg;
+}
+function apiKeyForProvider(provider=currentProvider) {
+  const liveKey = provider === currentProvider && $('apiKeyInput') ? $('apiKeyInput').value.trim() : '';
+  if (liveKey) return liveKey;
+  return localStorage.getItem(provider === 'openrouter' ? 'ips_or_key' : 'ips_gem_key') || '';
+}
+function getAdvancedParams() {
+  const params = {};
+  const topP = parseFloat(localStorage.getItem('ips_top_p') || '0.95');
+  if (topP !== 1) params.top_p = topP;
+  const seed = $('seedInput').value;
+  if (seed !== '') params.seed = parseInt(seed);
+  return params;
+}
+function redactSecrets(text) {
+  let out = String(text || '');
+  ['ips_or_key','ips_gem_key'].forEach(key => {
+    const secret = localStorage.getItem(key);
+    if (secret && secret.length > 6) out = out.split(secret).join('[redacted API key]');
+  });
+  const liveKey = $('apiKeyInput') ? $('apiKeyInput').value.trim() : '';
+  if (liveKey && liveKey.length > 6) out = out.split(liveKey).join('[redacted API key]');
+  return out.replace(/([?&]key=)[^&\s]+/gi, '$1[redacted API key]').trim();
+}
+function jsonPreview(value, max=1200) {
+  try { return JSON.stringify(value).slice(0, max); }
+  catch(e) { return String(value).slice(0, max); }
+}
+function exactErrorMessage(err) {
+  return redactSecrets(err && err.message ? err.message : String(err));
+}
+function apiHttpErrorMessage(provider, model, res, data, raw) {
+  const err = data && data.error ? data.error : data;
+  const parts = [`${provider} HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`, `model: ${model}`];
+  if (err && typeof err === 'object') {
+    if (err.status) parts.push(`status: ${err.status}`);
+    if (err.code) parts.push(`code: ${err.code}`);
+    if (err.type) parts.push(`type: ${err.type}`);
+    if (err.message) parts.push(`message: ${err.message}`);
+    if (err.metadata) parts.push(`metadata: ${jsonPreview(err.metadata, 700)}`);
+    if (!err.message && !err.code && !err.type) parts.push(`body: ${jsonPreview(err)}`);
+  } else if (raw) {
+    parts.push(`body: ${raw.slice(0, 1200)}`);
+  } else {
+    parts.push('empty error body');
+  }
+  return redactSecrets(parts.join(' | '));
+}
+async function requestJson(provider, model, url, options={}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  let res;
+  try {
+    res = await fetch(url, {...options, signal: controller.signal});
+  } catch(err) {
+    const reason = err.name === 'AbortError'
+      ? `request timed out after ${Math.round(API_TIMEOUT_MS / 1000)}s`
+      : `network error: ${err.message || err}`;
+    throw new Error(`${provider} ${reason} while calling ${model}.`);
+  } finally {
+    clearTimeout(timer);
+  }
+  const raw = await res.text();
+  let data = null;
+  if (raw) {
+    try { data = JSON.parse(raw); }
+    catch(e) {
+      if (!res.ok) throw new Error(apiHttpErrorMessage(provider, model, res, null, raw));
+      throw new Error(`${provider} returned non-JSON HTTP ${res.status} while calling ${model}. Body: ${redactSecrets(raw.slice(0, 1200))}`);
+    }
+  }
+  if (!res.ok) throw new Error(apiHttpErrorMessage(provider, model, res, data, raw));
+  if (data === null) throw new Error(`${provider} returned an empty HTTP ${res.status} response while calling ${model}.`);
+  return data;
+}
+function validateModelForRequest(provider, model, imageBase64) {
+  if (!model) throw new Error(`${providerLabel(provider)} has no model selected. Choose a model or enter a custom model ID.`);
+  const needsVision = !!imageBase64 || modeNeedsVision();
+  if (provider === currentProvider && needsVision && selectedModelCanUseVision() === false) {
+    throw new Error(`${providerLabel(provider)} model mismatch: "${model}" is marked text-only, but ${currentMode} mode sends an image. Choose a [vision] model, Auto, or a custom model that supports image input.`);
+  }
+}
+function extractOpenRouterText(data, model) {
+  if (data.error) throw new Error(`OpenRouter API error for ${model}: ${data.error.message || jsonPreview(data.error)}`);
+  const choice = data.choices && data.choices[0];
+  if (!choice) throw new Error(`OpenRouter returned no choices for ${model}. Raw response: ${jsonPreview(data)}`);
+  if (choice.error) throw new Error(`OpenRouter choice error for ${model}: ${jsonPreview(choice.error)}`);
+  const content = choice.message && choice.message.content;
+  if (typeof content === 'string' && content.trim()) return content;
+  if (Array.isArray(content)) {
+    const text = content.map(p => p.text || '').join('').trim();
+    if (text) return text;
+  }
+  throw new Error(`OpenRouter returned no message content for ${model}. finish_reason: ${choice.finish_reason || 'none'}. Raw response: ${jsonPreview(data)}`);
+}
+function extractGeminiText(data, model) {
+  if (data.promptFeedback && data.promptFeedback.blockReason) {
+    throw new Error(`Gemini blocked the prompt for ${model}. blockReason: ${data.promptFeedback.blockReason}. Raw response: ${jsonPreview(data)}`);
+  }
+  const candidate = data.candidates && data.candidates[0];
+  if (!candidate) throw new Error(`Gemini returned no candidates for ${model}. Raw response: ${jsonPreview(data)}`);
+  const parts = candidate.content && candidate.content.parts ? candidate.content.parts : [];
+  const text = parts.map(p => p.text || '').join('').trim();
+  if (text) return text;
+  throw new Error(`Gemini returned no text for ${model}. finishReason: ${candidate.finishReason || 'none'}. Raw response: ${jsonPreview(data)}`);
+}
+async function callOpenRouter(userMessage, imageBase64) {
+  const apiKey = apiKeyForProvider('openrouter');
+  const model = activeModel('openrouter');
+  validateModelForRequest('openrouter', model, imageBase64);
+  let userContent;
+  if (imageBase64) userContent = [{type:'text', text: userMessage},{type:'image_url', image_url:{url: imageBase64}}];
+  else userContent = userMessage;
+  const adv = getAdvancedParams();
+  const body = {
+    model: model,
+    messages: [{role:'system', content: _sp},{role:'user', content: userContent}],
+    max_tokens: parseInt(localStorage.getItem('ips_max_tokens') || '3072'),
+    temperature: parseFloat(localStorage.getItem('ips_temperature') || '0.8')
+  };
+  if (adv.top_p !== undefined) body.top_p = adv.top_p;
+  if (adv.seed !== undefined) body.seed = adv.seed;
+  const data = await requestJson('OpenRouter', model, 'https://openrouter.ai/api/v1/chat/completions', {
+    method:'POST',
+    headers:{'Authorization':'Bearer ' + apiKey,'Content-Type':'application/json','HTTP-Referer': window.location.href,'X-Title':'Influencer-Prompt-Studio'},
+    body: JSON.stringify(body)
+  });
+  return extractOpenRouterText(data, model);
+}
+async function callGemini(userMessage, imageBase64) {
+  const apiKey = apiKeyForProvider('gemini');
+  const model = activeModel('gemini');
+  validateModelForRequest('gemini', model, imageBase64);
+  const parts = [{text: userMessage}];
+  if (imageBase64) {
+    const base64Data = imageBase64.split(',')[1];
+    const mimeType = imageBase64.split(';')[0].split(':')[1];
+    parts.push({inlineData:{mimeType: mimeType, data: base64Data}});
+  }
+  const adv = getAdvancedParams();
+  const genConfig = {
+    temperature: parseFloat(localStorage.getItem('ips_temperature') || '0.8'),
+    maxOutputTokens: parseInt(localStorage.getItem('ips_max_tokens') || '3072')
+  };
+  if (adv.top_p !== undefined) genConfig.topP = adv.top_p;
+  if (adv.seed !== undefined) genConfig.seed = adv.seed;
+  const modelPath = model.replace(/^models\//, '');
+  const data = await requestJson('Gemini', model, `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelPath)}:generateContent`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-goog-api-key': apiKey},
+    body: JSON.stringify({contents:[{parts: parts}],systemInstruction:{parts:[{text: _sp}]},generationConfig: genConfig})
+  });
+  return extractGeminiText(data, model);
+}
+const SECTION_NAMES = ['SUBJECT & COMPOSITION','SUBJECT','CHARACTER / OBJECT DETAILS','CHARACTER/OBJECT DETAILS','CHARACTER & OBJECT DETAILS','CHARACTER DETAILS','OBJECT DETAILS','ENVIRONMENT & BACKGROUND','ENVIRONMENT/BACKGROUND','ENVIRONMENT','BACKGROUND','LIGHTING & ATMOSPHERE','LIGHT & MOOD','LIGHTING','LIGHT','TECHNICAL STYLE & RENDERING','TECHNICAL STYLE','TECHNICAL','STYLE & RENDERING','STYLE','PROMPT'];
+function parseResponse(text) {
+  if (!text) return {sections:[], prompt:''};
+  const sectionRegex = /\[([A-Z][A-Z0-9 &/,'\-]+?)\]/g;
+  const matches = [];
+  let m;
+  while ((m = sectionRegex.exec(text)) !== null) {
+    const label = m[1].trim();
+    const upper = label.toUpperCase().replace(/\s+/g,' ');
+    if (SECTION_NAMES.some(n => n === upper)) matches.push({label: label, start: m.index, headerEnd: m.index + m[0].length});
+  }
+  if (matches.length === 0) return {sections:[], prompt: text.trim()};
+  const sections = [];
+  for (let i = 0; i < matches.length; i++) {
+    const cur = matches[i];
+    const next = matches[i+1];
+    const body = text.substring(cur.headerEnd, next ? next.start : text.length).trim();
+    sections.push({label: cur.label, body: body});
+  }
+  const fullPrompt = sections.map(s => `[${s.label}]\n${s.body}`).join('\n\n');
+  return {sections: [], prompt: fullPrompt};
+}
+function parsePricing() {
+  const sel = $('modelSelect');
+  const opt = sel.options[sel.selectedIndex];
+  const txt = opt ? opt.textContent : '';
+  if (/\[FREE\]/i.test(txt)) return {input:0, output:0, isFree:true};
+  const m = txt.match(/\$(\d+\.?\d*)\s*\/\s*\$(\d+\.?\d*)\s*\/\s*M/i);
+  if (m) return {input: parseFloat(m[1]), output: parseFloat(m[2]), isFree:false};
+  return null;
+}
+function estimateCost(inChars, outChars) {
+  const p = parsePricing();
+  if (!p) return {text:'—', cssClass:'', raw:-1};
+  if (p.isFree) return {text:'FREE', cssClass:'cost-free', raw:0};
+  const inTok = inChars/4, outTok = outChars/4;
+  const cost = (inTok * p.input / 1e6) + (outTok * p.output / 1e6);
+  let css = 'cost-green';
+  if (cost >= 0.05) css = 'cost-orange';
+  else if (cost >= 0.01) css = 'cost-yellow';
+  let f;
+  if (cost < 0.001) f = '< $0.001';
+  else if (cost < 0.01) f = '~$' + cost.toFixed(4);
+  else f = '~$' + cost.toFixed(3);
+  return {text:f, cssClass:css, raw:cost};
+}
+function updatePreGenEstimate() {
+  const el = $('preGenEstimate');
+  if (!el) return;
+  const modeLabels = {text: '<span class="est-text">Text → Prompt</span>',image: '<span class="est-image">Image → Prompt</span>',fusion: '<span class="est-fusion">Character Fusion</span>'};
+  const modeBlock = `<span class="est-mode">Mode: <b>${modeLabels[currentMode]}</b></span>`;
+  const userMsg = buildUserMessage();
+  const inputChars = _sp.length + userMsg.length + (uploadedImageBase64 ? 5000 : 0);
+  const estOutChars = $('snapshotToggle').checked ? 1400 : 3200;
+  const est = estimateCost(inputChars, estOutChars);
+  let costBlock;
+  if (est.raw === 0) costBlock = 'Est. <span class="cost-val cost-free">FREE</span>';
+  else if (est.raw < 0) costBlock = 'Est. <span class="cost-val">—</span>';
+  else costBlock = `Est. <span class="cost-val ${est.cssClass}">${est.text}</span>`;
+  el.innerHTML = modeBlock + ' · ' + costBlock;
+}
+function updateActualCost(inText, outText) {
+  const badge = $('costBadge');
+  if (!badge) return;
+  const est = estimateCost(inText.length, outText.length);
+  badge.textContent = est.text;
+  badge.className = 'cost-badge ' + est.cssClass;
+  badge.style.display = 'inline-block';
+}
+function renderAnalysis(sections) {
+  const wrap = $('analysisSections');
+  wrap.innerHTML = '';
+  if (!sections.length) return;
+  const autoExpand = $('autoExpandAnalysis').checked;
+  sections.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'analysis-card' + (autoExpand ? ' expanded' : '');
+    card.innerHTML = `
+      <div class="analysis-head" onclick="this.parentElement.classList.toggle('expanded')">
+        <div class="sec-label">
+          <span class="sec-chev">▶</span>
+          <span class="sec-pill">${i+1}</span>
+          <span>${escapeHtml(s.label)}</span>
+        </div>
+      </div>
+      <div class="analysis-body"><div class="analysis-body-inner">${escapeHtml(s.body)}</div></div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+async function generate() {
+  if (isGenerating) return;
+  if (currentMode === 'fusion' && !uploadedImageBase64) { showToast('Fusion mode needs a reference image — upload, paste or drag one'); return; }
+  if (currentMode === 'image' && !uploadedImageBase64) { showToast('Image mode needs an uploaded image'); return; }
+  if (currentMode === 'text') {
+    const txt = $('sceneInput').value.trim();
+    if (!txt) { showToast('Enter a scene description'); return; }
+  }
+  const provider = localStorage.getItem('ips_provider') || 'openrouter';
+  const hasKey = !!apiKeyForProvider(provider);
+  if (!hasKey) {
+    showToast(`Configure your ${providerLabel(provider)} API key first`);
+    if (!$('apiConfigContent').style.maxHeight || $('apiConfigContent').style.maxHeight === '0px') toggleSection('apiConfigContent');
+    return;
+  }
+  if (currentMode === 'fusion' && !isProfileFilled()) showToast('Fill your Influencer Profile for proper fusion results', 'info');
+  if ((currentMode === 'image' || currentMode === 'text') && isProfileFilled() && !$('injectProfileToggle').checked) showToast('Profile won\'t be used — enable "Inject Profile in non-Fusion modes" in Generation Settings', 'info', 6000);
+  isGenerating = true;
+  const btn = $('generateBtn');
+  btn.classList.add('loading');
+  try {
+    const userMsg = buildUserMessage();
+    const result = provider === 'openrouter' ? await callOpenRouter(userMsg, uploadedImageBase64) : await callGemini(userMsg, uploadedImageBase64);
+    const parsed = parseResponse(result);
+    renderAnalysis(parsed.sections);
+    $('promptText').textContent = parsed.prompt;
+    const wc = parsed.prompt.split(/\s+/).filter(w => w.length > 0).length;
+    $('wordBadge').textContent = wc + ' words';
+    updateActualCost(_sp + userMsg, result);
+    $('outputArea').classList.add('visible');
+    $('outputArea').scrollIntoView({behavior:'smooth', block:'start'});
+    saveToHistory({mode: currentMode,input: getInputSummary(),prompt: parsed.prompt,fullResponse: result,sections: parsed.sections,wordCount: wc});
+    if ($('autoCopyToggle').checked) navigator.clipboard.writeText(parsed.prompt).then(() => showToast('Prompt auto-copied', 'success')).catch(() => {});
+  } catch (err) {
+    showToast('API error: ' + exactErrorMessage(err), 'api-error', 9000);
+    console.error(err);
+  } finally {
+    isGenerating = false;
+    btn.classList.remove('loading');
+  }
+}
+function getInputSummary() {
+  if (currentMode === 'text') return $('sceneInput').value.trim().substring(0, 100);
+  if (currentMode === 'image') {
+    const note = $('sceneInputImage').value.trim();
+    return '[Image] ' + (note ? note.substring(0,80) : uploadedFileName);
+  }
+  const note = $('sceneInputFusion').value.trim();
+  const trig = getProfile().trigger;
+  return '[Fusion' + (trig ? ' · ' + trig : '') + '] ' + (note ? note.substring(0,70) : uploadedFileName);
+}
+function copyPrompt() {
+  const text = $('promptText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = $('copyBtn');
+    btn.classList.add('copied');
+    btn.querySelector('.copy-label').textContent = 'Copied ✓';
+    setTimeout(() => { btn.classList.remove('copied'); btn.querySelector('.copy-label').textContent = 'Copy Prompt'; }, 1800);
+  }).catch(() => showToast('Failed to copy'));
+}
+function copyFullOutput() {
+  const text = $('promptText').textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('Full output copied', 'success')).catch(() => showToast('Failed to copy'));
+}
+function saveToHistory(entry) {
+  let h = JSON.parse(localStorage.getItem('ips_history') || '[]');
+  h.unshift({timestamp: new Date().toISOString(),mode: entry.mode,input: entry.input,prompt: entry.prompt,fullResponse: entry.fullResponse,wordCount: entry.wordCount,favorited: false});
+  if (h.length > 60) h = h.slice(0, 60);
+  localStorage.setItem('ips_history', JSON.stringify(h));
+  renderHistory();
+}
+function setHistoryTab(tab, btn) {
+  historyTab = tab;
+  document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderHistory();
+}
+function renderHistory() {
+  if (!document.getElementById('historyList')) return;
+  const h = JSON.parse(localStorage.getItem('ips_history') || '[]');
+  const list = $('historyList');
+  const badge = $('historyBadge');
+  const actions = $('sidebarActions');
+  badge.textContent = h.length;
+  actions.style.display = h.length > 0 ? 'flex' : 'none';
+  const filtered = historyTab === 'favorites' ? h.filter(e => e.favorited) : h;
+  list.innerHTML = '';
+  if (!filtered.length) {
+    list.innerHTML = `<div style="color:var(--text-muted);font-size:.82rem;text-align:center;padding:24px 12px">${historyTab === 'favorites' ? 'No favorites yet' : 'No history yet. Generate a prompt!'}</div>`;
+    return;
+  }
+  filtered.forEach((entry, i) => {
+    const realIdx = historyTab === 'favorites' ? h.findIndex(e => e.timestamp === entry.timestamp) : i;
+    const div = document.createElement('div');
+    div.className = 'history-entry' + (entry.favorited ? ' favorited' : '');
+    const modeTag = entry.mode || 'text';
+    div.innerHTML = `
+      <div class="history-meta">
+        <span>${new Date(entry.timestamp).toLocaleString()}</span>
+        <span class="history-mode-tag ${modeTag}">${modeTag}</span>
+      </div>
+      <div class="history-input">${escapeHtml(entry.input)}</div>
+      <div class="history-prompt">${escapeHtml(entry.prompt)}</div>
+      <div class="history-actions">
+        <button onclick="event.stopPropagation();copyHistoryPrompt(${realIdx})">Copy</button>
+        <button onclick="event.stopPropagation();toggleFavorite(${realIdx})">${entry.favorited ? '★ Unfav' : '☆ Fav'}</button>
+        <button onclick="event.stopPropagation();loadHistoryEntry(${realIdx})">Reuse</button>
+      </div>
+    `;
+    div.onclick = () => div.classList.toggle('expanded');
+    list.appendChild(div);
+  });
+}
+function copyHistoryPrompt(idx) {
+  const h = JSON.parse(localStorage.getItem('ips_history') || '[]');
+  if (h[idx]) navigator.clipboard.writeText(h[idx].prompt).then(() => showToast('Copied', 'success'));
+}
+function toggleFavorite(idx) {
+  const h = JSON.parse(localStorage.getItem('ips_history') || '[]');
+  if (h[idx]) { h[idx].favorited = !h[idx].favorited; localStorage.setItem('ips_history', JSON.stringify(h)); renderHistory(); }
+}
+function loadHistoryEntry(idx) {
+  const h = JSON.parse(localStorage.getItem('ips_history') || '[]');
+  const e = h[idx]; if (!e) return;
+  setMode(e.mode || 'text');
+  const target = e.mode === 'text' ? 'sceneInput' : e.mode === 'image' ? 'sceneInputImage' : 'sceneInputFusion';
+  $(target).value = e.input.replace(/^\[.*?\]\s*/, '');
+  updateCharCount();
+  closeSidebar();
+  showToast('Loaded — adjust and regenerate', 'info');
+}
+function clearHistory() {
+  if (!confirm('Clear all history?')) return;
+  localStorage.removeItem('ips_history');
+  renderHistory();
+  showToast('History cleared', 'success');
+}
+function exportHistory() {
+  const h = JSON.parse(localStorage.getItem('ips_history') || '[]');
+  if (!h.length) { showToast('Nothing to export'); return; }
+  const blob = new Blob([JSON.stringify(h, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ips-history-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Exported', 'success');
+}
+document.addEventListener('keydown', e => {
+  const tag = document.activeElement?.tagName;
+  const inField = tag === 'INPUT' || tag === 'TEXTAREA';
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); generate(); }
+  else if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'C' || e.key === 'c')) {
+    if ($('promptText').textContent) { e.preventDefault(); copyPrompt(); }
+  }
+  else if (e.key === 'Escape') {
+    if ($('shortcutsModal').classList.contains('active')) toggleShortcutsModal();
+    else closeSidebar();
+  }
+  else if (!inField && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    if (e.key === '1') setMode('text');
+    else if (e.key === '2') setMode('image');
+    else if (e.key === '3') setMode('fusion');
+  }
+});
+function init() {
+  const savedTheme = localStorage.getItem('ips_theme');
+  if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+  setProvider(currentProvider);
+  $('apiKeyInput').addEventListener('input', updateStatusDot);
+  const restore = (key, id, type='value') => {
+    const v = localStorage.getItem(key);
+    if (v === null) return;
+    const el = $(id);
+    if (!el) return;
+    if (type === 'checked') el.checked = v === 'true';
+    else el.value = v;
+  };
+  restore('ips_temperature', 'tempSlider');
+  $('tempVal').textContent = $('tempSlider').value;
+  restore('ips_max_tokens', 'tokensSlider');
+  $('tokensVal').textContent = $('tokensSlider').value;
+  restore('ips_top_p', 'topPSlider');
+  $('topPVal').textContent = parseFloat($('topPSlider').value).toFixed(2);
+  restore('ips_snapshot', 'snapshotToggle', 'checked');
+  if (localStorage.getItem('ips_inject_profile') === null) {
+    $('injectProfileToggle').checked = true;
+    localStorage.setItem('ips_inject_profile', 'true');
+  } else {
+    restore('ips_inject_profile', 'injectProfileToggle', 'checked');
+  }
+  restore('ips_auto_copy', 'autoCopyToggle', 'checked');
+  restore('ips_auto_expand', 'autoExpandAnalysis', 'checked');
+  restore('ips_aspect', 'aspectRatio');
+  $('aspectRatio').addEventListener('change', () => { localStorage.setItem('ips_aspect', $('aspectRatio').value); updatePreGenEstimate(); });
+  restore('ips_output_lang', 'outputLanguage');
+  $('outputLanguage').addEventListener('change', () => localStorage.setItem('ips_output_lang', $('outputLanguage').value));
+  restore('ips_seed', 'seedInput');
+  $('seedInput').addEventListener('change', () => localStorage.setItem('ips_seed', $('seedInput').value));
+  restore('ips_custom_suffix', 'customSuffix');
+  $('customSuffix').addEventListener('change', () => localStorage.setItem('ips_custom_suffix', $('customSuffix').value));
+  if (localStorage.getItem('ips_nsfw') === 'true') {
+    $('nsfwToggle').checked = true;
+    $('nsfwBadge').style.display = 'inline-block';
+  }
+  setMode(currentMode);
+  loadProfile();
+  renderProfilePresets();
+  $('sceneInput').addEventListener('input', () => { updateCharCount(); updatePreGenEstimate(); });
+  $('sceneInputImage').addEventListener('input', updatePreGenEstimate);
+  $('sceneInputFusion').addEventListener('input', updatePreGenEstimate);
+  PROFILE_FIELDS.forEach(f => {
+    const el = $('prof_' + f);
+    if (el) el.addEventListener('input', () => { updateProfileStatus(); updatePreGenEstimate(); });
+  });
+  initDragDrop();
+  initClipboardPaste();
+  initModeListeners();
+  initTemplates();
+  renderHistory();
+  updatePreGenEstimate();
+  updateCharCount();
+  if (!localStorage.getItem('ips_or_key') && !localStorage.getItem('ips_gem_key')) toggleSection('apiConfigContent');
+}
+init();
+</script>
+</body>
+</html>

@@ -7,7 +7,10 @@ export const getMyAccess = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data } = await context.supabase.auth.getUser();
     const user = data.user;
-    if (!user) return { hasAccess: false, email: "" };
-    const hasAccess = await resolveAccess(user.id, user.email, !!user.email_confirmed_at);
-    return { hasAccess, email: user.email ?? "" };
+    if (!user) return { hasAccess: false, email: "", isAdmin: false };
+    const [hasAccess, { data: adminRole }] = await Promise.all([
+      resolveAccess(user.id, user.email, !!user.email_confirmed_at),
+      context.supabase.from("user_roles").select("id").eq("user_id", user.id).eq("role", "admin").maybeSingle(),
+    ]);
+    return { hasAccess, email: user.email ?? "", isAdmin: !!adminRole };
   });

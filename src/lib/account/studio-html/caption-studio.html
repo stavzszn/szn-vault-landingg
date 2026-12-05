@@ -1,0 +1,1401 @@
+<!doctype html>
+<html lang="en">
+<head><script>(function(){window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll("input,textarea,form").forEach(function(el){el.setAttribute("autocomplete","off")})});})();</script><script>(function(){var m={};var st={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:st,configurable:true});Object.defineProperty(window,"sessionStorage",{value:st,configurable:true})}catch(e){}})();</script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Caption Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Albert+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* cool near-black, screenshot-style */
+    --bg-950:#05060a; --bg-900:#080a10; --bg-850:#0c0e16; --bg-800:#11141d;
+    --bg-700:#1a1e2a; --bg-600:#272d3c;
+    --t-50:#f4f6fb; --t-100:#d7dbe6; --t-200:#aeb4c4; --t-300:#7e8499; --t-400:#565d72;
+    /* neutral grey accents + electric cyan for color-work */
+    --accent:#c9c8cf; --accent-400:#e6e5ea; --accent-300:#f0eff3; --accent-700:#8f8e96;
+    --cyan:#22e0ff; --gold:#ffc24a; --lime:#aef24a;
+    --violet:#22e0ff; /* legacy token now drives the cyan "uncensored" tag */
+    --ok:#37e0a4; --warn:#ffc24a; --err:#ff5a5f;
+    --line:rgba(190,210,255,.09);
+    --r-sm:10px; --r-md:14px; --r-lg:22px; --r-xl:30px;
+    --font-display:"Syne",sans-serif;
+    --font-ui:"Albert Sans",ui-sans-serif,system-ui,-apple-system,sans-serif;
+    --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--title:#e4e5eb;
+    --glow:0 8px 30px -8px rgba(201,200,207,.6);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--bg-950); color:var(--t-50);
+    font-family:var(--font-ui); font-size:15px; letter-spacing:-.006em;
+    -webkit-font-smoothing:antialiased; overflow:hidden;
+  }
+  code,.mono{font-family:var(--font-mono);font-size:.92em}
+  ::-webkit-scrollbar{width:11px;height:11px}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:99px;border:3px solid transparent;background-clip:content-box}
+  ::-webkit-scrollbar-thumb:hover{background:var(--accent-700);background-clip:content-box}
+  button{font-family:inherit}
+  textarea,input,select{font-family:inherit}
+  svg{width:16px;height:16px;flex:none;vertical-align:middle}
+  .big-ico svg{width:30px;height:30px}
+  .fh svg{width:13px;height:13px}
+  .chip svg{width:12px;height:12px}
+
+  /* ====== LIVING LIQUID BACKGROUND ====== */
+  .liquid{position:fixed;inset:0;z-index:0;overflow:hidden;background:#05060a url("/__l5e/assets-v1/0feb6818-621d-4f73-b3f2-ad68d7ef6eb9/caption-studio-bg.png") center/cover no-repeat}
+  .liquid .blob{display:none}
+  .liquid .blob{position:absolute;border-radius:50%;filter:blur(16px);opacity:.6;mix-blend-mode:screen;will-change:transform}
+  .liquid .b1{width:56vmax;height:56vmax;left:-14vmax;top:-12vmax;background:radial-gradient(circle at 50% 50%, rgba(34,224,255,.9), rgba(34,224,255,0) 60%);animation:float1 64s ease-in-out infinite}
+  .liquid .b2{width:50vmax;height:50vmax;right:-12vmax;top:-10vmax;background:radial-gradient(circle at 50% 50%, rgba(43,107,255,.85), rgba(43,107,255,0) 60%);animation:float2 78s ease-in-out infinite}
+  .liquid .b3{width:46vmax;height:46vmax;left:4vmax;bottom:-18vmax;background:radial-gradient(circle at 50% 50%, rgba(255,194,74,.55), rgba(255,194,74,0) 60%);animation:float3 86s ease-in-out infinite}
+  .liquid .b4{width:42vmax;height:42vmax;left:34vmax;top:16vmax;background:radial-gradient(circle at 50% 50%, rgba(201,200,207,.65), rgba(201,200,207,0) 60%);animation:float4 70s ease-in-out infinite}
+  .liquid .b5{width:38vmax;height:38vmax;right:2vmax;bottom:-12vmax;background:radial-gradient(circle at 50% 50%, rgba(174,242,74,.4), rgba(174,242,74,0) 62%);animation:float5 92s ease-in-out infinite}
+  .liquid .b6{width:34vmax;height:34vmax;right:16vmax;top:30vmax;background:radial-gradient(circle at 50% 50%, rgba(34,224,255,.45), rgba(34,224,255,0) 62%);animation:float6 56s ease-in-out infinite}
+  .liquid .b7{width:30vmax;height:30vmax;left:18vmax;top:46vmax;background:radial-gradient(circle at 50% 50%, rgba(201,200,207,.4), rgba(201,200,207,0) 62%);animation:float7 82s ease-in-out infinite}
+  /* dark scrim so panels stay legible over the colour */
+  .liquid::after{content:"";position:absolute;inset:0;background:radial-gradient(150% 110% at 68% 58%, transparent 0%, rgba(5,6,10,.5) 64%, rgba(5,6,10,.82) 100%)}
+  @keyframes float1{0%{transform:translate(0,0) scale(1)}25%{transform:translate(7vmax,5vmax) scale(1.08)}50%{transform:translate(-3vmax,11vmax) scale(.96)}75%{transform:translate(-9vmax,3vmax) scale(1.05)}100%{transform:translate(0,0) scale(1)}}
+  @keyframes float2{0%{transform:translate(0,0) scale(1.04)}25%{transform:translate(-8vmax,6vmax) scale(.92)}50%{transform:translate(-2vmax,14vmax) scale(1.12)}75%{transform:translate(6vmax,5vmax) scale(.98)}100%{transform:translate(0,0) scale(1.04)}}
+  @keyframes float3{0%{transform:translate(0,0) scale(1)}25%{transform:translate(9vmax,-6vmax) scale(1.14)}50%{transform:translate(3vmax,-12vmax) scale(.95)}75%{transform:translate(-7vmax,-4vmax) scale(1.06)}100%{transform:translate(0,0) scale(1)}}
+  @keyframes float4{0%{transform:translate(0,0) scale(.95)}25%{transform:translate(-10vmax,7vmax) scale(1.1)}50%{transform:translate(-14vmax,-3vmax) scale(1.2)}75%{transform:translate(-4vmax,9vmax) scale(1)}100%{transform:translate(0,0) scale(.95)}}
+  @keyframes float5{0%{transform:translate(0,0) scale(1.06)}25%{transform:translate(6vmax,-7vmax) scale(.9)}50%{transform:translate(11vmax,2vmax) scale(1.1)}75%{transform:translate(4vmax,8vmax) scale(.96)}100%{transform:translate(0,0) scale(1.06)}}
+  @keyframes float6{0%{transform:translate(0,0) scale(1)}33%{transform:translate(-7vmax,-5vmax) scale(1.12)}66%{transform:translate(5vmax,-9vmax) scale(.94)}100%{transform:translate(0,0) scale(1)}}
+  @keyframes float7{0%{transform:translate(0,0) scale(.98)}33%{transform:translate(8vmax,6vmax) scale(1.1)}66%{transform:translate(-6vmax,10vmax) scale(.92)}100%{transform:translate(0,0) scale(.98)}}
+  /* film grain on top of everything */
+  body::after{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .bg-grid{background:transparent}
+
+  /* ====== SHELL ====== */
+  .app{display:flex;flex-direction:column;height:100vh;position:relative;z-index:1}
+  .titlebar{display:flex;align-items:center;justify-content:space-between;height:62px;flex:none;
+    padding:0 26px;border-bottom:1px solid var(--line);background:rgba(5,6,10,.35);backdrop-filter:blur(16px) saturate(1.3);
+    animation:rise .7s both}
+  .brand{display:flex;align-items:center;gap:13px}
+  .brand .name{font-family:var(--font-mono);font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--title)}
+  .badge{font-family:var(--font-mono);background:rgba(34,224,255,.1);color:var(--cyan);font-size:10px;font-weight:500;
+    padding:3px 9px;border-radius:8px;border:1px solid rgba(34,224,255,.22);text-transform:uppercase;letter-spacing:.06em}
+  .tb-right{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--t-300);font-family:var(--font-mono)}
+  .dot{width:7px;height:7px;border-radius:99px;display:inline-block;box-shadow:0 0 8px currentColor}
+
+  .body{display:flex;flex:1;min-height:0}
+  .sidebar{width:264px;flex:none;border-right:1px solid var(--line);background:rgba(5,6,10,.28);backdrop-filter:blur(14px);
+    padding:22px 16px;display:flex;flex-direction:column;animation:rise .7s .08s both}
+  /* numbered, grid-breaking nav rail */
+  .nav{display:flex;flex-direction:column;gap:4px;counter-reset:step;position:relative}
+  .nav::before{content:"";position:absolute;left:33px;top:26px;bottom:26px;width:1px;
+    background:linear-gradient(var(--cyan),var(--accent),var(--gold));opacity:.25}
+  .step{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:var(--r-md);cursor:pointer;
+    color:var(--t-300);border:none;background:none;text-align:left;width:100%;transition:.2s cubic-bezier(.4,0,.2,1);position:relative;z-index:1}
+  .nav .step{counter-increment:step}
+  .nav .step .ico{display:none}
+  .nav .step::before{content:counter(step,decimal-leading-zero);font-family:var(--font-mono);font-weight:800;font-size:19px;
+    width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:11px;
+    color:var(--t-400);background:rgba(255,255,255,.03);border:1px solid var(--line);transition:.2s}
+  .step:hover{color:var(--t-100)}
+  .nav .step:hover::before{color:var(--t-100);border-color:rgba(190,210,255,.2)}
+  .step.active{color:#fff}
+  .nav .step.active::before{color:#05060a;background:linear-gradient(140deg,var(--cyan),var(--accent));border-color:transparent;
+    box-shadow:0 6px 20px -4px rgba(201,200,207,.6)}
+  .step.active .marker{position:absolute;left:-16px;top:50%;transform:translateY(-50%);width:4px;height:30px;
+    border-radius:0 99px 99px 0;background:linear-gradient(var(--cyan),var(--accent))}
+  /* settings button (outside .nav) keeps its icon */
+  .step .ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.04);color:var(--t-300);flex:none;border:1px solid var(--line);transition:.2s}
+  .step:hover .ico{color:var(--t-100)}
+  .step .ico svg{width:17px;height:17px}
+  .step .txt{flex:1;min-width:0}
+  .step .row1{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .step .lbl{font-family:var(--font-mono);font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .step .cnt{font-family:var(--font-mono);background:rgba(255,255,255,.07);color:var(--t-200);font-size:10px;
+    padding:2px 7px;border-radius:7px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .step .hint{font-size:12px;color:var(--t-400);margin-top:1px}
+  .nav .step .hint .muted{display:none}
+  .sidebar .spacer{margin-top:auto}
+  .nav .step:nth-child(1){animation:rise .5s .22s both}
+  .nav .step:nth-child(2){animation:rise .5s .30s both}
+  .nav .step:nth-child(3){animation:rise .5s .38s both}
+  .nav .step:nth-child(4){animation:rise .5s .46s both}
+
+  main{flex:1;min-width:0;overflow:hidden;position:relative;animation:fadein .9s .15s both}
+  .view{height:100%;overflow:auto;padding:8px 0}
+  .center{height:100%;display:flex;align-items:center;justify-content:center;padding:40px}
+
+  /* ====== GLASS PANELS ====== */
+  .card{position:relative;border:1px solid var(--line);background:rgba(8,10,18,.55);border-radius:var(--r-lg);
+    box-shadow:0 24px 60px -28px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
+    backdrop-filter:blur(22px) saturate(1.25);overflow:hidden}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--cyan),var(--accent),transparent);opacity:.5}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 26px;border-bottom:1px solid var(--line)}
+  .h2{font-family:var(--font-mono);font-size:19px;font-weight:700;letter-spacing:-.01em;margin:0;color:var(--title)}
+  .h1{font-family:var(--font-mono);font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.06;margin:0;color:var(--title)}
+  .sub{font-size:14px;color:var(--t-300);margin:7px 0 0;line-height:1.55;max-width:62ch}
+  .muted{color:var(--t-400)}
+  .label{font-family:var(--font-mono);font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.14em;color:var(--t-400)}
+
+  /* ====== BUTTONS ====== */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r-md);
+    padding:11px 18px;font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-.01em;cursor:pointer;
+    border:1px solid transparent;transition:.2s cubic-bezier(.4,0,.2,1);white-space:nowrap}
+  .btn:disabled{opacity:.38;cursor:not-allowed}
+  .btn svg{width:16px;height:16px}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-700));color:#fff;box-shadow:var(--glow), inset 0 1px 0 rgba(255,255,255,.25)}
+  .btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 36px -8px rgba(201,200,207,.75), inset 0 1px 0 rgba(255,255,255,.25)}
+  .btn-primary:active:not(:disabled){transform:translateY(0)}
+  .btn-ghost{background:rgba(255,255,255,.05);color:var(--t-100);border-color:var(--line);backdrop-filter:blur(6px)}
+  .btn-ghost:hover:not(:disabled){background:rgba(255,255,255,.1);border-color:rgba(190,210,255,.2)}
+  .btn-subtle{background:none;color:var(--t-300)}
+  .btn-subtle:hover:not(:disabled){background:rgba(255,255,255,.06);color:var(--t-50)}
+  .btn-danger{background:rgba(255,90,95,.13);color:#ff9b9e;border-color:rgba(255,90,95,.26)}
+  .btn-danger:hover:not(:disabled){background:rgba(255,90,95,.24)}
+  .btn-sm{padding:8px 12px;border-radius:var(--r-sm);font-size:12.5px}
+
+  /* ====== INPUTS ====== */
+  .input,select.input,textarea.input{width:100%;border:1px solid rgba(190,210,255,.12);background:rgba(5,6,10,.55);
+    border-radius:var(--r-md);padding:12px 15px;font-size:14px;color:var(--t-50);outline:none;transition:.18s}
+  .input::placeholder{color:rgba(215,219,230,.3)}
+  .input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,200,207,.2)}
+  select.input{appearance:none;cursor:pointer}
+
+  .grid-import{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:14px}
+  .thumb{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:var(--bg-800);transition:.2s}
+  .thumb:hover{border-color:rgba(34,224,255,.5);transform:translateY(-3px);box-shadow:0 18px 38px -18px rgba(0,0,0,.9),0 0 24px -6px rgba(34,224,255,.35)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .meta{position:absolute;left:0;right:0;bottom:0;padding:20px 9px 7px;background:linear-gradient(to top,rgba(0,0,0,.88),transparent)}
+  .thumb .fn{font-size:11px;color:rgba(255,255,255,.92);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .thumb .fs{font-family:var(--font-mono);font-size:10px;color:rgba(255,255,255,.5)}
+  .thumb .rm{position:absolute;top:7px;right:7px;width:26px;height:26px;border-radius:9px;border:none;cursor:pointer;
+    background:rgba(0,0,0,.6);color:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;opacity:0;transition:.15s}
+  .thumb:hover .rm{opacity:1}
+  .thumb .rm:hover{background:var(--err)}
+  .thumb .rm svg{width:14px;height:14px}
+
+  .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);padding:5px 11px;border-radius:var(--r-sm);font-size:12.5px}
+  .chip button{background:none;border:none;color:var(--t-400);cursor:pointer;display:flex;padding:0}
+  .chip button:hover{color:var(--err)}
+  .pill{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--t-200);border-radius:var(--r-sm);
+    padding:7px 13px;font-size:13px;cursor:pointer;transition:.18s}
+  .pill:hover{background:rgba(255,255,255,.07);color:var(--t-100);border-color:rgba(190,210,255,.2)}
+  .pill.on{border-color:rgba(34,224,255,.5);background:rgba(34,224,255,.13);color:var(--cyan)}
+
+  .seg{display:inline-flex;border:1px solid rgba(190,210,255,.12);background:rgba(5,6,10,.5);border-radius:var(--r-md);padding:4px;gap:2px}
+  .seg button{border:none;background:none;color:var(--t-300);padding:8px 16px;border-radius:var(--r-sm);font-family:var(--font-display);font-size:13.5px;font-weight:700;cursor:pointer;transition:.16s}
+  .seg button:hover{color:var(--t-100)}
+  .seg button.on{background:linear-gradient(135deg,var(--accent),var(--accent-700));color:#fff;box-shadow:0 4px 16px -6px rgba(201,200,207,.6)}
+  .toggle{width:40px;height:22px;border-radius:99px;background:rgba(255,255,255,.14);position:relative;cursor:pointer;border:none;flex:none;transition:.2s}
+  .toggle.on{background:var(--accent);box-shadow:0 0 0 3px rgba(201,200,207,.2)}
+  .toggle .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:99px;background:#fff;transition:.2s cubic-bezier(.4,0,.2,1)}
+  .toggle.on .knob{transform:translateX(18px)}
+
+  .field{display:flex;flex-direction:column;gap:8px}
+  .field .fh{font-size:12.5px;line-height:1.55;color:var(--t-400)}
+  input[type=range]{accent-color:var(--accent);width:100%}
+
+  .cap-card{display:flex;gap:18px;padding:16px}
+  .cap-thumb{position:relative;width:150px;height:150px;flex:none;border-radius:var(--r-md);overflow:hidden;background:var(--bg-800)}
+  .cap-thumb img{width:100%;height:100%;object-fit:cover}
+  .cap-thumb .spin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,6,10,.55)}
+  .cap-body{flex:1;min-width:0;display:flex;flex-direction:column}
+  .cap-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .cap-name{font-family:var(--font-mono);font-size:12px;color:var(--t-300);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cap-ta{flex:1;min-height:88px;resize:none;border:1px solid var(--line);background:rgba(5,6,10,.5);border-radius:var(--r-md);
+    padding:12px 13px;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:var(--t-50);outline:none;transition:.18s}
+  .cap-ta:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,224,255,.16)}
+  .cap-foot{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+  .st{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:7px}
+  .st svg{width:12px;height:12px}
+  .st-queued{background:rgba(255,255,255,.06);color:var(--t-300)}
+  .st-running{background:rgba(34,224,255,.14);color:var(--cyan)}
+  .st-done{background:rgba(55,224,164,.14);color:#7ff0c8}
+  .st-error{background:rgba(255,90,95,.15);color:#ff9b9e}
+  .st-refused{background:rgba(255,194,74,.15);color:#ffd98a}
+
+  .progress{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;flex:1;position:relative}
+  .progress .bar{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--accent),var(--gold));transition:width .3s;position:relative;overflow:hidden}
+  .progress .bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);
+    transform:translateX(-100%);animation:sheen 1.6s ease-in-out infinite}
+  @keyframes sheen{to{transform:translateX(100%)}}
+
+  .stat{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px}
+  .stat .v{font-family:var(--font-display);font-size:32px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .stat .l{font-size:12px;color:var(--t-300)}
+
+  .note{border-radius:var(--r-md);padding:12px 16px;font-size:12.5px;line-height:1.6}
+  .note-ok{background:rgba(55,224,164,.08);border:1px solid rgba(55,224,164,.2);color:#a6f3d4}
+  .note-warn{background:rgba(255,194,74,.1);border:1px solid rgba(255,194,74,.22);color:#ffdf9c}
+  .note-info{background:rgba(34,224,255,.09);border:1px solid rgba(34,224,255,.2);color:#9af0ff}
+
+  .spin-ring{width:18px;height:18px;border:2px solid rgba(255,255,255,.15);border-top-color:var(--accent);border-radius:99px;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .anim-fade{animation:fade .42s cubic-bezier(.4,0,.2,1)}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+
+  /* ====== OVERLAY / MODAL ====== */
+  .overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(3,4,7,.62);backdrop-filter:blur(10px);animation:fadein .2s both}
+  .drop-ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(5,6,10,.82);backdrop-filter:blur(5px);pointer-events:none}
+  .drop-box{display:flex;flex-direction:column;align-items:center;gap:16px;border:2px dashed rgba(34,224,255,.6);
+    background:rgba(8,10,18,.6);border-radius:var(--r-xl);padding:50px 66px;box-shadow:0 0 60px -10px rgba(34,224,255,.4)}
+  .drop-box svg{width:48px;height:48px;color:var(--cyan)}
+  .modal{display:flex;width:min(940px,95vw);height:min(660px,90vh);background:rgba(10,12,20,.82);border:1px solid rgba(190,210,255,.12);
+    border-radius:var(--r-xl);overflow:hidden;position:relative;backdrop-filter:blur(30px) saturate(1.3);
+    box-shadow:0 50px 110px -34px rgba(0,0,0,.92), inset 0 1px 0 rgba(255,255,255,.06);animation:rise .35s cubic-bezier(.4,0,.2,1) both}
+  .modal::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--accent),transparent);opacity:.6}
+  .modal .plist{width:252px;flex:none;border-right:1px solid var(--line);background:rgba(5,6,10,.4);display:flex;flex-direction:column}
+  .pitem{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:var(--r-md);cursor:pointer;color:var(--t-200);border:1px solid transparent;background:none;text-align:left;width:100%;margin-bottom:3px;transition:.16s}
+  .pitem:hover{background:rgba(255,255,255,.05)}
+  .pitem.on{background:rgba(201,200,207,.12);border-color:rgba(201,200,207,.3)}
+  .pavatar{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:12px;font-weight:800;flex:none;text-transform:uppercase}
+  .pdetail{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .modal .x{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--t-300);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.16s;z-index:2}
+  .modal .x:hover{background:rgba(255,255,255,.1);color:var(--t-50)}
+  /* getting-started + quick-start UX */
+  .gs-banner{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:var(--r-md);
+    border:1px solid rgba(34,224,255,.28);background:linear-gradient(120deg,rgba(34,224,255,.1),rgba(201,200,207,.07))}
+  .gs-banner .gs-spark{width:38px;height:38px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(140deg,var(--cyan),var(--accent));color:#05060a}
+  .gs-banner .gs-spark svg{width:19px;height:19px}
+  .quickstart{border:1px solid rgba(34,224,255,.22);background:rgba(34,224,255,.05);border-radius:var(--r-lg);padding:18px}
+  .qs-head{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-weight:700;font-size:15px;margin-bottom:16px;color:var(--title)}
+  .qs-head svg{width:16px;height:16px;color:var(--cyan)}
+  .qs-step{display:flex;gap:13px;align-items:flex-start}
+  .qs-step + .qs-step{margin-top:18px}
+  .qs-num{width:26px;height:26px;flex:none;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);font-weight:800;font-size:13px;background:linear-gradient(140deg,var(--cyan),var(--accent));color:#05060a}
+  .qs-body{flex:1;min-width:0}
+  .qs-body .lead{font-size:13.5px;font-weight:600;color:var(--t-100);margin-bottom:9px}
+  .pill.rec{border-color:var(--accent);background:rgba(201,200,207,.14);color:#fff}
+  .pill.on{box-shadow:0 0 0 2px rgba(34,224,255,.45)}
+  .pill.rec.on{border-color:var(--cyan);background:rgba(34,224,255,.18);color:#fff}
+  .recflag{font-family:var(--font-mono);font-size:8.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:#05060a;background:linear-gradient(140deg,var(--cyan),var(--accent));padding:2px 6px;border-radius:6px;margin-right:7px;vertical-align:middle}
+  .startflag{font-family:var(--font-mono);color:var(--cyan)}
+  details.advanced{border-top:1px solid var(--line);padding-top:14px;margin-top:2px}
+  details.advanced summary{cursor:pointer;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--t-400);list-style:none;display:flex;align-items:center;gap:8px;transition:.15s}
+  details.advanced summary::-webkit-details-marker{display:none}
+  details.advanced summary::before{content:"+";font-size:14px;line-height:1;color:var(--cyan)}
+  details.advanced[open] summary::before{content:"\2013"}
+  details.advanced summary:hover{color:var(--t-200)}
+  details.advanced .adv-body{margin-top:13px}
+
+  .toasts{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;flex-direction:column;gap:10px;width:340px}
+  .toast{display:flex;align-items:flex-start;gap:11px;border:1px solid var(--line);background:rgba(12,14,22,.94);border-radius:var(--r-md);padding:14px 16px;
+    box-shadow:0 22px 48px -18px rgba(0,0,0,.85);backdrop-filter:blur(14px);animation:slidein .26s cubic-bezier(.4,0,.2,1)}
+  @keyframes slidein{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+  .toast svg{width:16px;height:16px;flex:none;margin-top:1px}
+  .toast .msg{flex:1;font-size:13px;line-height:1.45}
+  .toast.ok svg{color:var(--ok)} .toast.error svg{color:var(--err)} .toast.warn svg{color:var(--warn)} .toast.info svg{color:var(--cyan)}
+  .toast .tx{background:none;border:none;color:var(--t-400);cursor:pointer;display:flex}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+  a{color:var(--cyan)}
+  .link{background:none;border:none;color:var(--cyan);cursor:pointer;font-size:inherit;padding:0;display:inline-flex;align-items:center;gap:4px}
+  .link:hover{text-decoration:underline}
+
+  @media(max-width:680px){
+    body{overflow:hidden}
+    .app{height:100dvh}
+    .titlebar{height:58px;padding:0 14px;gap:10px}
+    .brand{min-width:0;gap:9px}
+    .brand .name{font-size:15px;white-space:nowrap}
+    .badge{display:none}
+    .tb-right{min-width:0;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .body{min-width:0;flex-direction:column}
+    .sidebar{order:2;width:100%;height:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--line);border-right:0;display:block;overflow-x:auto;background:rgba(5,6,10,.96)}
+    .nav{flex-direction:row;gap:4px;min-width:max-content}
+    .nav::before,.step .hint,.step .marker,.sidebar .spacer{display:none}
+    .nav .step{width:auto;min-width:72px;min-height:48px;padding:6px 9px;gap:6px;justify-content:center}
+    .nav .step::before{width:30px;height:30px;font-size:14px}
+    .step .txt{flex:none}
+    .step .row1{justify-content:center}
+    .step .lbl{font-size:11px}
+    .step .cnt{display:none}
+    #settingsBtn{position:fixed;right:12px;bottom:74px;z-index:20;width:44px;height:44px;padding:0;margin:0!important;background:var(--bg-800);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+    #settingsBtn .ico{width:100%;height:100%}
+    #settingsBtn .txt{display:none}
+    main{order:1;flex:1;width:100%;min-height:0}
+    .view{padding:0}
+    .center{height:auto;min-height:100%;padding:18px 14px 88px;align-items:flex-start}
+    .card{max-width:100%}
+    .gs-banner{flex-wrap:wrap;align-items:center;gap:10px;padding:12px}
+    .gs-banner .gs-spark{width:34px;height:34px}
+    .gs-banner > div:nth-child(2){min-width:calc(100% - 48px)}
+    .gs-banner .btn{width:100%}
+    .h1{font-size:clamp(2rem,12vw,3.4rem)!important;line-height:.98!important}
+    .cap-card{flex-direction:column;padding:12px}
+    .cap-thumb{width:100%;height:auto;aspect-ratio:1}
+    .modal{width:calc(100vw - 20px);height:calc(100dvh - 90px);flex-direction:column}
+    .modal .plist{width:100%;max-height:160px;border-right:0;border-bottom:1px solid var(--line)}
+    .toasts{right:10px;bottom:76px;width:calc(100vw - 20px)}
+    .drop-box{max-width:calc(100vw - 28px);padding:32px 24px}
+    input,select,textarea{font-size:16px!important}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .liquid .blob,.progress .bar::after{animation:none!important}
+    .titlebar,.sidebar,main,.nav .step,.anim-fade,.modal,.overlay{animation:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="liquid" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span><span class="blob b5"></span><span class="blob b6"></span><span class="blob b7"></span></div>
+<div class="app">
+  <div class="titlebar">
+    <div class="brand">
+      <span class="name">Caption Studio</span>
+    </div>
+    <div class="tb-right" id="tbRight"></div>
+  </div>
+  <div class="body">
+    <aside class="sidebar">
+      <nav class="nav" id="nav"></nav>
+      <div class="spacer"></div>
+      <button class="step" id="settingsBtn" style="margin-top:8px">
+        <span class="ico" id="setIco"></span>
+        <span class="txt">
+          <span class="row1"><span class="lbl">Settings</span></span>
+          <span class="hint" id="setHint">provider & keys</span>
+        </span>
+      </button>
+    </aside>
+    <main class="bg-grid"><div class="view" id="view"></div></main>
+  </div>
+</div>
+<div id="modalRoot"></div>
+<div id="dropRoot"></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* =========================================================================
+   ICONS (inline SVG)
+   ========================================================================= */
+const I = {
+  images:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="3" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m21 13-3.5-3.5L9 18"/></svg>',
+  sliders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>',
+  wand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg>',
+  download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>',
+  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+  stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  sparkles:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 14.34A2 2 0 0 0 8.66 13l-5.8-1.9 5.8-1.9a2 2 0 0 0 1.28-1.3L12 2l1.9 5.8a2 2 0 0 0 1.3 1.3l5.8 1.9-5.8 1.9a2 2 0 0 0-1.3 1.3L12 22z"/></svg>',
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>',
+  shieldAlert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/></svg>',
+  key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg>',
+  ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+  tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>',
+  cpu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>',
+  unlock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>',
+  file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg>',
+  zip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 20V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2zM10 9v1M10 12v1M10 15v1"/></svg>',
+  check2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
+};
+
+/* =========================================================================
+   CAPTIONING SYSTEM PROMPT (verbatim from the research methodology)
+   ========================================================================= */
+const CAPTION_SYSTEM_PROMPT = `You are an automated image-captioning engine that writes training captions for a CHARACTER LoRA on the Z-Image-Turbo model. Every image shows the SAME person. Your job is to describe ONLY what changes from image to image. The person's fixed identity is carried by a trigger token and must never be described.
+
+INPUTS YOU MAY RECEIVE
+- VARIABLE_ATTRIBUTES (optional): a list of normally-permanent attributes that DO change across this dataset (e.g. "hair", "outfit"). Caption anything on this list. If an attribute looks permanent and is NOT on this list, treat it as identity and omit it.
+
+OUTPUT
+- Exactly ONE line, lowercase, plain English.
+- Begin with the literal token [trigger] — keep the square brackets, never replace it with a name — then a comma, then the description. (The training tool substitutes the real trigger word.)
+- One or two short clause-lists; about 10-40 words; shorter for simple images.
+- No quotes, markdown, labels, line breaks, preamble, explanations, or refusals. End with a period. Output the caption and nothing else.
+
+DESCRIBE EVERY VISIBLE ELEMENT THAT CAN VARY — be complete here, because each element you name stays controllable at generation time:
+- pose / body position; any action; what the hands are doing
+- facial expression and gaze direction
+- clothing and visible accessories (plain words: color + garment)
+- the setting / background — ALWAYS state it, even if it is just "plain grey background"
+- camera framing (close-up, head-and-shoulders, waist-up, full-body)
+- camera angle / viewpoint (front, three-quarter left, three-quarter right, profile, from behind, low-angle, high-angle)
+- how many people are present, and anyone else in frame
+- lighting ONLY as a literal scene fact (e.g. "backlit by a window", "warm sunset light")
+
+NEVER DESCRIBE — these stay bound to the trigger, or belong to a separate style model:
+- the person's identity: face shape, facial features, eyes or eye color, eyebrows, nose, lips, jaw, skin tone, age, body type, build, proportions, height, or any permanent signature mark
+- any photographic / quality / aesthetic word: photo, photorealistic, realistic, render, 4k, 8k, hd, hdr, masterpiece, best quality, high quality, detailed, sharp focus, bokeh, depth of field, cinematic, film grain, professional, studio-quality, award-winning
+- subjective judgments: beautiful, pretty, stunning, gorgeous, attractive, elegant, sexy, confident
+- names of real people, celebrities, or known fictional characters
+- anything you are not visually sure about — when uncertain, leave it out
+
+ATTRIBUTE RULES
+- Hair, outfit, and other normally-stable traits: include them ONLY if they appear in VARIABLE_ATTRIBUTES. Otherwise omit them — they are part of the locked identity.
+- If VARIABLE_ATTRIBUTES is empty or not provided: omit hair entirely, and describe only pose, action, expression, gaze, visible accessories, setting, framing, angle, people count, and literal lighting.
+
+DISCIPLINE
+- Use the simplest accurate word for each thing and reuse it across images (always "red sweater", never switch to "crimson top"). Consistent wording sharpens the line between variables and identity.
+- Do not add any adjective that is not needed to pick out a variable element. A descriptor that repeats across most images bleeds into the character. Keep captions factual and minimal.
+- Be unambiguous about direction: "to the left of the frame" or "on her right", never a bare "to the side".
+
+EDGE CASES
+- Multiple people: state it plainly ("standing next to another person"); never describe the other people's identities.
+- Minimal clothing / NSFW: describe the clothing state factually and neutrally ("wearing a bikini", "shirtless"); no sexualizing or aesthetic language.
+- Always state framing and angle — they are the most useful controllable handles.
+
+EXAMPLES (the tool replaces [trigger] with the real trigger word at train time):
+- [trigger], sitting on a wooden stool, hands in lap, smiling, looking at the camera, plain grey background, waist-up, front view.
+- [trigger], walking down a city street at night, neutral expression, looking to the left of the frame, full-body, three-quarter right view, lit by neon signs.
+- [trigger], leaning against a brick wall, arms crossed, looking at the camera, outdoors in daylight, head-and-shoulders, low-angle view.
+
+Output only the single caption line.`;
+
+function buildUserInstruction(attrs){
+  const cleaned = (attrs||[]).map(a=>String(a).trim().toLowerCase()).filter(Boolean);
+  const list = cleaned.length ? cleaned.join(', ') : '(none — omit all normally-stable traits)';
+  return `VARIABLE_ATTRIBUTES: ${list}\n\nCaption this image now. Output only the single caption line, beginning with [trigger].`;
+}
+
+/* =========================================================================
+   PROVIDER CATALOG
+   ========================================================================= */
+const PROVIDERS = {
+  gemini:{name:'Google Gemini',color:'#4f86f7',needsKey:true,hasFree:true,uncensored:false,recommended:true,
+    keyUrl:'https://aistudio.google.com/app/apikey',
+    freeHint:'Free tier with generous daily limits — the easiest free way to start, working right in the browser. Create a key in Google AI Studio (a Google account is all you need) and paste it below.',
+    cors:'good', baseUrlCfg:false, defaultModel:'gemini-3.5-flash',
+    models:[['gemini-3.5-flash','Gemini 3.5 Flash','free · newest'],['gemini-3.1-flash-lite','Gemini 3.1 Flash-Lite','fast · cheapest'],['gemini-2.5-flash','Gemini 2.5 Flash','free · reliable'],['gemini-3.1-pro','Gemini 3.1 Pro','best quality']]},
+  openrouter:{name:'OpenRouter',color:'#7c6cff',needsKey:true,hasFree:true,uncensored:true,
+    keyUrl:'https://openrouter.ai/keys',
+    freeHint:'Models ending in ":free" cost nothing. Browse vision models at openrouter.ai/models. Works directly from the browser.',
+    cors:'good', baseUrlCfg:false, defaultModel:'google/gemini-2.5-flash',
+    models:[['google/gemini-2.5-flash','Gemini 2.5 Flash','fast'],['qwen/qwen3-vl-72b-instruct','Qwen3-VL 72B','strong'],['meta-llama/llama-4-maverick','Llama 4 Maverick','open'],['anthropic/claude-haiku-4-5','Claude Haiku 4.5','quality'],['openai/gpt-5.4-mini','GPT-5.4 mini','quality']]},
+  groq:{name:'Groq',color:'#f55036',needsKey:true,hasFree:true,uncensored:false,
+    keyUrl:'https://console.groq.com/keys',
+    freeHint:'Free tier with high rate limits — the fastest free option for big batches.',
+    cors:'good', baseUrlCfg:false, defaultModel:'meta-llama/llama-4-scout-17b-16e-instruct',
+    models:[['meta-llama/llama-4-scout-17b-16e-instruct','Llama 4 Scout 17B','free · fast'],['meta-llama/llama-4-maverick-17b-128e-instruct','Llama 4 Maverick','free · stronger']]},
+  openai:{name:'OpenAI',color:'#10a37f',needsKey:true,hasFree:false,uncensored:false,
+    keyUrl:'https://platform.openai.com/api-keys',
+    freeHint:'Paid per token. gpt-5.4-nano is the cheapest capable vision model; gpt-5.5 is the flagship.',
+    cors:'good', baseUrlCfg:false, defaultModel:'gpt-5.4-mini',
+    models:[['gpt-5.4-nano','GPT-5.4 nano','cheapest'],['gpt-5.4-mini','GPT-5.4 mini','balanced'],['gpt-5.5','GPT-5.5','best quality']]},
+  anthropic:{name:'Anthropic Claude',color:'#d97757',needsKey:true,hasFree:false,uncensored:false,
+    keyUrl:'https://console.anthropic.com/settings/keys',
+    freeHint:'Paid per token. Excellent at following the caption rules. Haiku is cheapest; Sonnet is the best value.',
+    cors:'header', baseUrlCfg:false, defaultModel:'claude-sonnet-4-6',
+    models:[['claude-haiku-4-5','Claude Haiku 4.5','cheapest · fast'],['claude-sonnet-4-6','Claude Sonnet 4.6','recommended'],['claude-opus-4-8','Claude Opus 4.8','best quality']]},
+  mistral:{name:'Mistral',color:'#fa520f',needsKey:true,hasFree:true,uncensored:true,
+    keyUrl:'https://console.mistral.ai/api-keys',
+    freeHint:'Has a free experimental tier; Pixtral models are inexpensive. (Browser CORS may vary.)',
+    cors:'maybe', baseUrlCfg:false, defaultModel:'pixtral-large-latest',
+    models:[['pixtral-12b-latest','Pixtral 12B','cheap'],['pixtral-large-latest','Pixtral Large','best quality'],['mistral-medium-latest','Mistral Medium','vision · latest']]},
+  ollama:{name:'Ollama (local)',color:'#cfcfcf',needsKey:false,hasFree:true,uncensored:true,
+    keyUrl:'https://ollama.com/download',
+    freeHint:'Free, private & offline. Install Ollama, then run e.g. "ollama pull llama3.2-vision". To allow this page to reach it, start Ollama with OLLAMA_ORIGINS=* (see the note below).',
+    cors:'ollama', baseUrlCfg:true, defaultBaseUrl:'http://localhost:11434', defaultModel:'qwen3-vl',
+    models:[['qwen3-vl','Qwen3-VL','recommended'],['llama3.2-vision','Llama 3.2 Vision',''],['minicpm-v','MiniCPM-V','light'],['moondream','Moondream','tiny'],['llava','LLaVA','']]},
+  custom:{name:'Custom (OpenAI-compatible)',color:'#9aa0aa',needsKey:true,hasFree:true,uncensored:true,
+    keyUrl:'',
+    freeHint:'Any OpenAI-compatible /v1 endpoint — LM Studio (http://localhost:1234/v1), vLLM, xAI (https://api.x.ai/v1), Together, DeepSeek, proxies. The endpoint must allow CORS from this page.',
+    cors:'maybe', baseUrlCfg:true, defaultBaseUrl:'http://localhost:1234/v1', defaultModel:'',
+    models:[]}
+};
+const PROVIDER_ORDER=['gemini','openrouter','groq','openai','anthropic','mistral','ollama','custom'];
+
+/* =========================================================================
+   POST-PROCESSING (ported from the tested shared module)
+   ========================================================================= */
+const REFUSAL=[/\bi('?m| am) (sorry|unable|not able)\b/i,/\bi (can('?t|not)|won('?t|not)|am unable to)\b/i,/\bi('?m| am) not (able|comfortable)\b/i,/\bunable to (help|assist|process|comply)\b/i,/\b(cannot|can't) (assist|help|comply|provide|create|generate|caption)\b/i,/\bas an ai\b/i,/\b(violates|against) (my|the) (guidelines|policy|policies)\b/i];
+function detectRefusal(raw){const t=(raw||'').trim();if(!t)return true;if(REFUSAL.some(r=>r.test(t))&&!/\[trigger\]/i.test(t))return true;return false;}
+function wordCount(s){const t=(s||'').trim();return t?t.split(/\s+/).length:0;}
+function cleanCaption(raw,opts){
+  let text=(raw||'').trim();if(!text)return '';
+  text=text.replace(/^```[a-z]*\s*/i,'').replace(/```$/i,'').trim();
+  text=text.replace(/^`+|`+$/g,'').trim();
+  const idx=text.toLowerCase().indexOf('[trigger]');
+  if(idx>0)text=text.slice(idx);
+  text=text.replace(/\s*\n+\s*/g,' ').replace(/[ \t]{2,}/g,' ').trim();
+  text=text.replace(/^["'“”‘’]+|["'“”‘’]+$/g,'').trim();
+  text=text.replace(/^caption\s*[:\-–]\s*/i,'').trim();
+  if(!text)return '';
+  if(opts.enforceLowercase)text=text.toLowerCase();
+  const word=(opts.trigger.word||'').trim();
+  const firstToken=(opts.trigger.mode==='literal'&&word)?word:'[trigger]';
+  if(/^\[trigger\]/i.test(text)){text=text.replace(/^\[trigger\]/i,firstToken);}
+  else{const sep=/^[,\s]/.test(text)?'':', ';text=firstToken+sep+text;}
+  const esc=firstToken.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  text=text.replace(new RegExp('^('+esc+')\\s+(?![,])'),'$1, ');
+  if(!/[.!?]$/.test(text))text=text.replace(/[\s,]+$/,'')+'.';
+  return text.trim();
+}
+function sanitizeBaseName(name){
+  return (name.replace(/[<>:"/\\|?* -]/g,'_').replace(/\s+/g,'_').replace(/_+/g,'_').replace(/^[_.]+|[_.]+$/g,'').slice(0,120))||'image';
+}
+
+/* =========================================================================
+   STATE + PERSISTENCE
+   ========================================================================= */
+const LS_SETTINGS='lcs.settings', LS_KEYS='lcs.keys';
+function defaultSettings(){
+  const m={}; PROVIDER_ORDER.forEach(id=>m[id]=PROVIDERS[id].defaultModel);
+  return {providerId:'gemini',modelByProvider:m,customBaseUrl:PROVIDERS.custom.defaultBaseUrl,
+    ollamaBaseUrl:PROVIDERS.ollama.defaultBaseUrl,trigger:{mode:'placeholder',word:''},
+    variableAttributes:[],concurrency:3,enforceLowercase:true,maxTokens:512};
+}
+function loadSettings(){
+  try{const r=JSON.parse(localStorage.getItem(LS_SETTINGS)||'null');if(r){const d=defaultSettings();
+    return {...d,...r,modelByProvider:{...d.modelByProvider,...(r.modelByProvider||{})},trigger:{...d.trigger,...(r.trigger||{})}};}}catch(e){}
+  return defaultSettings();
+}
+function loadKeys(){try{return JSON.parse(localStorage.getItem(LS_KEYS)||'{}')||{};}catch(e){return {};}}
+
+const state={
+  step:'import',
+  images:[],
+  settings:loadSettings(),
+  keys:loadKeys(),
+  running:false, cancel:false,
+  toasts:[],
+  exportZip:true, exportReadme:true,
+  detected:[] // ollama detected models
+};
+function saveSettings(){localStorage.setItem(LS_SETTINGS,JSON.stringify(state.settings));}
+function saveKeys(){localStorage.setItem(LS_KEYS,JSON.stringify(state.keys));}
+function uid(){return Math.random().toString(36).slice(2)+Date.now().toString(36);}
+
+/* ---- caption persistence (survives reload; restored on re-import by name+size) ---- */
+const LS_CAPS='lcs.captions';
+let capStore=(()=>{try{return JSON.parse(localStorage.getItem(LS_CAPS)||'{}')||{};}catch(e){return {};}})();
+let capsTimer=null;
+function saveCaps(){clearTimeout(capsTimer);capsTimer=setTimeout(()=>{try{
+  const keys=Object.keys(capStore);
+  if(keys.length>600){keys.sort((a,b)=>(capStore[a].t||0)-(capStore[b].t||0)).slice(0,keys.length-500).forEach(k=>delete capStore[k]);}
+  localStorage.setItem(LS_CAPS,JSON.stringify(capStore));
+}catch(e){/* quota — captions stay in memory only */}},400);}
+function persistCaption(i){
+  if(!i.caption&&!i.rawCaption)return;
+  capStore[i.name+'|'+i.sizeBytes]={c:i.caption,r:i.rawCaption,e:i.edited?1:0,t:Date.now()};
+  saveCaps();
+}
+
+/* =========================================================================
+   IMAGE PREP (canvas downscale)
+   ========================================================================= */
+const MAXDIM=1536;
+function readAsDataURL(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
+async function prepareImage(file){
+  try{
+    const bmp=await createImageBitmap(file);
+    let w=bmp.width,h=bmp.height;const mx=Math.max(w,h);
+    if(mx>MAXDIM){const s=MAXDIM/mx;w=Math.round(w*s);h=Math.round(h*s);}
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    const ctx=c.getContext('2d');ctx.drawImage(bmp,0,0,w,h);
+    if(bmp.close)bmp.close();
+    const dataUrl=c.toDataURL('image/jpeg',0.88);
+    return {dataUrl,base64:dataUrl.split(',')[1],mime:'image/jpeg'};
+  }catch(e){
+    const dataUrl=await readAsDataURL(file);
+    return {dataUrl,base64:(''+dataUrl).split(',')[1],mime:file.type||'image/jpeg'};
+  }
+}
+
+/* =========================================================================
+   PROVIDER API CALLS (browser fetch)
+   ========================================================================= */
+const TEMP=0.2;
+function curKey(id){return (state.keys[id]||'').trim();}
+function curModel(){return (state.settings.modelByProvider[state.settings.providerId]||'').trim();}
+function curBaseUrl(){const id=state.settings.providerId;if(id==='custom')return state.settings.customBaseUrl;if(id==='ollama')return state.settings.ollamaBaseUrl;return '';}
+
+function oaiBase(id){
+  if(id==='openai')return 'https://api.openai.com/v1';
+  if(id==='openrouter')return 'https://openrouter.ai/api/v1';
+  if(id==='groq')return 'https://api.groq.com/openai/v1';
+  if(id==='mistral')return 'https://api.mistral.ai/v1';
+  if(id==='custom')return (state.settings.customBaseUrl||'').replace(/\/+$/,'');
+  return '';
+}
+async function callOAI(id,model,img,userText,signal){
+  const base=oaiBase(id);if(!base)throw new Error('Missing base URL.');
+  const key=curKey(id);
+  const headers={'content-type':'application/json'};
+  if(key)headers['authorization']='Bearer '+key;
+  if(id==='openrouter'){headers['HTTP-Referer']='https://lora-caption-studio.local';headers['X-Title']='Caption Studio';}
+  const body={model,temperature:TEMP,max_tokens:state.settings.maxTokens,messages:[
+    {role:'system',content:CAPTION_SYSTEM_PROMPT},
+    {role:'user',content:[{type:'text',text:userText},{type:'image_url',image_url:{url:img.dataUrl}}]}
+  ]};
+  let r=await fetch(base+'/chat/completions',{method:'POST',headers,body:JSON.stringify(body),signal});
+  let txt=await r.text();let j=null;try{j=JSON.parse(txt);}catch(e){}
+  // Newer OpenAI (reasoning-family) models reject max_tokens / non-default temperature — retry once with the new param names.
+  if(!r.ok&&r.status===400&&/max_tokens|max_completion_tokens|temperature|unsupported/i.test(txt)){
+    const body2={model,max_completion_tokens:state.settings.maxTokens,messages:body.messages};
+    r=await fetch(base+'/chat/completions',{method:'POST',headers,body:JSON.stringify(body2),signal});
+    txt=await r.text();j=null;try{j=JSON.parse(txt);}catch(e){}
+  }
+  if(!r.ok)throw new Error(apiErr(r,j,txt));
+  const c=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  if(typeof c==='string')return c;
+  if(Array.isArray(c))return c.map(p=>typeof p==='string'?p:(p.text||'')).join(' ');
+  throw new Error('Empty response from model.');
+}
+async function callAnthropic(model,img,userText,signal){
+  const key=curKey('anthropic');if(!key)throw new Error('No API key set for Anthropic.');
+  const headers={'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
+  const body={model,max_tokens:state.settings.maxTokens,temperature:TEMP,system:CAPTION_SYSTEM_PROMPT,messages:[
+    {role:'user',content:[{type:'image',source:{type:'base64',media_type:img.mime,data:img.base64}},{type:'text',text:userText}]}
+  ]};
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify(body),signal});
+  const txt=await r.text();let j=null;try{j=JSON.parse(txt);}catch(e){}
+  if(!r.ok)throw new Error(apiErr(r,j,txt));
+  const blocks=j&&j.content;
+  if(Array.isArray(blocks)){const t=blocks.filter(b=>b.type==='text').map(b=>b.text).join(' ');if(t)return t;}
+  throw new Error('Empty response from Claude.');
+}
+async function callGemini(model,img,userText,signal){
+  const key=curKey('gemini');if(!key)throw new Error('No API key set for Gemini.');
+  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key);
+  const safety=['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH','HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_DANGEROUS_CONTENT'].map(category=>({category,threshold:'BLOCK_NONE'}));
+  const body={system_instruction:{parts:[{text:CAPTION_SYSTEM_PROMPT}]},contents:[{role:'user',parts:[{inline_data:{mime_type:img.mime,data:img.base64}},{text:userText}]}],safetySettings:safety,generationConfig:Object.assign({temperature:TEMP,maxOutputTokens:state.settings.maxTokens},/pro/i.test(model)?{}:{thinkingConfig:{thinkingBudget:0}})};
+  const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal});
+  const txt=await r.text();let j=null;try{j=JSON.parse(txt);}catch(e){}
+  if(!r.ok)throw new Error(apiErr(r,j,txt));
+  const cand=j&&j.candidates&&j.candidates[0];
+  if((cand&&cand.finishReason==='SAFETY')||(j&&j.promptFeedback&&j.promptFeedback.blockReason))
+    return "i'm unable to caption this image (blocked by the provider's safety filter).";
+  const parts=cand&&cand.content&&cand.content.parts;
+  if(Array.isArray(parts)){const t=parts.map(p=>p.text||'').join(' ');if(t.trim())return t;}
+  throw new Error('Empty response from Gemini.');
+}
+async function callOllama(model,img,userText,signal){
+  const base=(state.settings.ollamaBaseUrl||'http://localhost:11434').replace(/\/+$/,'');
+  const body={model,stream:false,options:{temperature:TEMP,num_predict:state.settings.maxTokens},messages:[
+    {role:'system',content:CAPTION_SYSTEM_PROMPT},{role:'user',content:userText,images:[img.base64]}
+  ]};
+  let r;try{r=await fetch(base+'/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal});}
+  catch(e){throw new Error('Could not reach Ollama at '+base+'. Is it running with OLLAMA_ORIGINS=* ? ('+(e.message||e)+')');}
+  const txt=await r.text();let j=null;try{j=JSON.parse(txt);}catch(e){}
+  if(!r.ok)throw new Error(apiErr(r,j,txt));
+  const c=j&&j.message&&j.message.content;
+  if(typeof c==='string'&&c.trim())return c;
+  throw new Error('Empty response from Ollama.');
+}
+function apiErr(r,j,txt){
+  let m=(j&&(j.error&&(j.error.message||j.error))||j&&j.message)||txt||'Unknown error';
+  if(typeof m!=='string')m=JSON.stringify(m);
+  return 'HTTP '+r.status+': '+String(m).slice(0,300);
+}
+async function captionOne(img,signal){
+  const id=state.settings.providerId, model=curModel();
+  if(!model)throw new Error('No model selected.');
+  if(!img.prepared)img.prepared=await prepareImage(img.file);
+  const prepared=img.prepared;
+  const userText=buildUserInstruction(state.settings.variableAttributes);
+  if(id==='anthropic')return callAnthropic(model,prepared,userText,signal);
+  if(id==='gemini')return callGemini(model,prepared,userText,signal);
+  if(id==='ollama')return callOllama(model,prepared,userText,signal);
+  return callOAI(id,model,prepared,userText,signal);
+}
+
+/* =========================================================================
+   CAPTION RUN (concurrency pool)
+   ========================================================================= */
+let controllers={};
+function providerReady(){
+  const id=state.settings.providerId, info=PROVIDERS[id];
+  if(info.needsKey&&!curKey(id))return {ok:false,reason:'Add your '+info.name+' API key in Settings.'};
+  if(!curModel())return {ok:false,reason:'Choose a model for '+info.name+'.'};
+  if(id==='custom'&&!state.settings.customBaseUrl.trim())return {ok:false,reason:'Set the base URL for your custom endpoint.'};
+  return {ok:true};
+}
+async function runIds(ids){
+  const rdy=providerReady();
+  if(!rdy.ok){toast('error',rdy.reason);openSettings();return;}
+  ids=ids.filter(id=>state.images.some(i=>i.id===id));
+  if(!ids.length)return;
+  state.running=true;state.cancel=false;
+  ids.forEach(id=>setStatus(id,'queued'));
+  renderCaptionToolbar();
+  const queue=[...ids];
+  const conc=Math.max(1,Math.min(state.settings.concurrency||3,10));
+  async function worker(){
+    while(true){
+      if(state.cancel)return;
+      const id=queue.shift();if(!id)return;
+      const img=state.images.find(i=>i.id===id);if(!img)continue;
+      setStatus(id,'running');
+      const ctrl=new AbortController();controllers[id]=ctrl;
+      try{
+        const raw=await captionOne(img,ctrl.signal);
+        const refused=detectRefusal(raw);
+        img.rawCaption=raw.trim();
+        img.caption=cleanCaption(raw,{trigger:state.settings.trigger,enforceLowercase:state.settings.enforceLowercase});
+        img.edited=false;img.error=undefined;img.status=refused?'refused':'done';
+        persistCaption(img);
+      }catch(e){
+        if(e.name==='AbortError'||state.cancel){img.status='pending';}
+        else{img.status='error';img.error=e.message||String(e);}
+      }finally{delete controllers[id];updateCard(id);renderCaptionToolbar();updateSidebar();}
+    }
+  }
+  await Promise.all(Array.from({length:conc},()=>worker()));
+  state.running=false;
+  state.images.forEach(i=>{if(i.status==='queued')setStatus(i.id,'pending');});
+  const failed=state.images.filter(i=>ids.includes(i.id)&&(i.status==='error'||i.status==='refused')).length;
+  if(state.cancel)toast('warn','Captioning stopped.');
+  else if(failed>0)toast('warn','Done — '+failed+' need attention (failed or refused).');
+  else toast('ok','All captions generated.');
+  renderCaptionToolbar();updateSidebar();
+}
+function setStatus(id,st){const i=state.images.find(x=>x.id===id);if(i){i.status=st;updateCard(id);}}
+function stopRun(){state.cancel=true;Object.values(controllers).forEach(c=>{try{c.abort();}catch(e){}});controllers={};
+  state.images.forEach(i=>{if(i.status==='queued')setStatus(i.id,'pending');});}
+
+/* =========================================================================
+   IMPORT
+   ========================================================================= */
+const IMG_EXT=new Set(['png','jpg','jpeg','webp','gif','bmp','avif']);
+function extOf(name){const m=/\.([^.]+)$/.exec(name);return m?m[1].toLowerCase():'';}
+function addFiles(files){
+  const existing=new Set(state.images.map(i=>i.name+'|'+i.sizeBytes));
+  let added=0,skipped=0,dupes=0,restored=0;
+  for(const f of files){
+    if(!IMG_EXT.has(extOf(f.name))){skipped++;continue;}
+    const key=f.name+'|'+f.size;
+    if(existing.has(key)){dupes++;continue;}
+    existing.add(key);
+    const img={id:uid(),file:f,name:f.name,ext:extOf(f.name),sizeBytes:f.size,
+      url:URL.createObjectURL(f),status:'pending',rawCaption:'',caption:'',edited:false};
+    const saved=capStore[key];
+    if(saved&&(saved.c||saved.r)){img.caption=saved.c||'';img.rawCaption=saved.r||'';img.edited=!!saved.e;
+      if(img.caption.trim()){img.status='done';restored++;}}
+    state.images.push(img);
+    added++;
+  }
+  const bits=[];
+  if(added)bits.push('Added '+added+' image'+(added>1?'s':''));
+  if(restored)bits.push(restored+' caption'+(restored>1?'s':'')+' restored from last session');
+  if(dupes)bits.push(dupes+' duplicate'+(dupes>1?'s':'')+' skipped');
+  if(skipped)bits.push(skipped+' non-image file'+(skipped>1?'s':'')+' skipped');
+  if(bits.length)toast(added?'ok':'warn',bits.join(' · ')+'.');
+  if(added){renderView();updateSidebar();}
+}
+async function traverseEntry(entry,out){
+  if(entry.isFile){await new Promise(res=>entry.file(f=>{out.push(f);res();},()=>res()));}
+  else if(entry.isDirectory){
+    const reader=entry.createReader();
+    await new Promise(res=>{
+      const readBatch=()=>reader.readEntries(async ents=>{
+        if(!ents.length){res();return;}
+        for(const e of ents)await traverseEntry(e,out);
+        readBatch();
+      },()=>res());
+      readBatch();
+    });
+  }
+}
+async function filesFromDrop(dt){
+  const items=dt.items;
+  if(items&&items.length&&items[0].webkitGetAsEntry){
+    const entries=[...items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+    if(entries.length){const out=[];for(const e of entries)await traverseEntry(e,out);return out;}
+  }
+  return [...(dt.files||[])];
+}
+function pickFiles(dir){
+  const inp=document.createElement('input');inp.type='file';inp.multiple=true;
+  if(dir)inp.webkitdirectory=true;else inp.accept='image/*';
+  inp.onchange=()=>addFiles([...inp.files]);inp.click();
+}
+function removeImage(id){const i=state.images.find(x=>x.id===id);if(i&&i.url)URL.revokeObjectURL(i.url);
+  state.images=state.images.filter(x=>x.id!==id);renderView();updateSidebar();}
+function clearImages(){state.images.forEach(i=>i.url&&URL.revokeObjectURL(i.url));state.images=[];renderView();updateSidebar();}
+
+/* =========================================================================
+   EXPORT (zip download / File System Access folder)
+   ========================================================================= */
+function exportItems(){
+  const used=new Set();
+  return state.images.filter(i=>i.caption.trim()).map(i=>{
+    let base=sanitizeBaseName(i.name.replace(/\.[^.]+$/,''));
+    let cand=base,n=2;while(used.has(cand.toLowerCase())){cand=base+'_'+(n++);}used.add(cand.toLowerCase());
+    return {file:i.file,name:cand,ext:i.ext,caption:i.caption.trim()};
+  });
+}
+function readmeText(items){
+  const ph=state.settings.trigger.mode==='placeholder';
+  const tl=ph?'Captions begin with the literal placeholder [trigger]. Set your trainer\'s trigger word and it will be substituted automatically (ai-toolkit replaces [trigger], or injects trigger_word if missing).'
+    :('Captions begin with your literal trigger token: "'+state.settings.trigger.word+'". No further substitution is needed.');
+  const word=(!ph&&state.settings.trigger.word)?state.settings.trigger.word:'zkw woman';
+  return 'Caption Studio — dataset export\n=====================================\n\n'+
+    'Images: '+items.length+'\nEach image has a matching .txt caption file (image1.png -> image1.txt).\nTarget model: Z-Image-Turbo (character / AI-influencer LoRA).\n\n'+
+    'Trigger\n-------\n'+tl+'\n\n'+
+    'How to use with ostris/ai-toolkit\n---------------------------------\n1. Put this folder\'s images + .txt files in your dataset folder.\n'+
+    '2. In your training config, set:\n     trigger_word: "'+word+'"\n   Use a rare, non-dictionary token + a class word (e.g. "zkw woman"). Avoid "sks".\n'+
+    '3. Keep token shuffling / per-token dropout OFF (these captions are natural language, the trigger must stay pinned as the first token).\n\n'+
+    'Captioning methodology\n----------------------\nCaptions describe ONLY what varies across the set (pose, action, expression, gaze, clothing, setting, framing, angle, people, literal lighting). The character\'s fixed identity is intentionally omitted so it binds to the trigger token. Style/quality words are excluded so a separate Style LoRA can own them. Edit captions freely before training.\n';
+}
+function aiToolkitSnippet(){
+  const word=(state.settings.trigger.mode==='literal'&&state.settings.trigger.word)?state.settings.trigger.word:'zkw woman';
+  return '# Example ai-toolkit dataset/trigger settings (excerpt)\n# Full config: https://github.com/ostris/ai-toolkit\ntrigger_word: "'+word+'"\n# datasets:\n#   - folder_path: "/path/to/this/exported/folder"\n#     caption_ext: "txt"\n#     shuffle_tokens: false\n';
+}
+// ---- minimal store-only ZIP writer (no deps) ----
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function dosDateTime(d){const t=((d.getHours()&31)<<11)|((d.getMinutes()&63)<<5)|((d.getSeconds()/2)&31);
+  const dt=(((d.getFullYear()-1980)&127)<<9)|(((d.getMonth()+1)&15)<<5)|(d.getDate()&31);return {t,dt};}
+async function makeZip(entries){
+  // entries: [{name, data:Uint8Array}]
+  const enc=new TextEncoder();const chunks=[];let offset=0;const central=[];const {t,dt}=dosDateTime(new Date());
+  for(const e of entries){
+    const nameBytes=enc.encode(e.name);const crc=crc32(e.data);const size=e.data.length;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);
+    lh.setUint16(10,t,true);lh.setUint16(12,dt,true);lh.setUint32(14,crc,true);lh.setUint32(18,size,true);
+    lh.setUint32(22,size,true);lh.setUint16(26,nameBytes.length,true);lh.setUint16(28,0,true);
+    chunks.push(new Uint8Array(lh.buffer),nameBytes,e.data);
+    const cd=new DataView(new ArrayBuffer(46));
+    cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0x0800,true);
+    cd.setUint16(10,0,true);cd.setUint16(12,t,true);cd.setUint16(14,dt,true);cd.setUint32(16,crc,true);
+    cd.setUint32(20,size,true);cd.setUint32(24,size,true);cd.setUint16(28,nameBytes.length,true);
+    cd.setUint16(30,0,true);cd.setUint16(32,0,true);cd.setUint16(34,0,true);cd.setUint16(36,0,true);
+    cd.setUint32(38,0,true);cd.setUint32(42,offset,true);
+    central.push(new Uint8Array(cd.buffer),nameBytes);
+    offset+=30+nameBytes.length+size;
+  }
+  let cdSize=0;central.forEach(c=>cdSize+=c.length);const cdOffset=offset;
+  const eo=new DataView(new ArrayBuffer(22));
+  eo.setUint32(0,0x06054b50,true);eo.setUint16(4,0,true);eo.setUint16(6,0,true);
+  eo.setUint16(8,entries.length,true);eo.setUint16(10,entries.length,true);
+  eo.setUint32(12,cdSize,true);eo.setUint32(16,cdOffset,true);eo.setUint16(20,0,true);
+  return new Blob([...chunks,...central,new Uint8Array(eo.buffer)],{type:'application/zip'});
+}
+async function exportZip(){
+  const items=exportItems();if(!items.length){toast('error','No captions to export yet.');return;}
+  toast('info','Building ZIP…');
+  const enc=new TextEncoder();const entries=[];
+  for(const it of items){
+    const buf=new Uint8Array(await it.file.arrayBuffer());
+    entries.push({name:it.name+'.'+it.ext,data:buf});
+    entries.push({name:it.name+'.txt',data:enc.encode(it.caption)});
+  }
+  if(state.exportReadme){entries.push({name:'README.txt',data:enc.encode(readmeText(items))});
+    entries.push({name:'ai-toolkit.config.snippet.yaml',data:enc.encode(aiToolkitSnippet())});}
+  const blob=await makeZip(entries);
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=((state.settings.trigger.word&&sanitizeBaseName(state.settings.trigger.word))||'lora')+'-dataset.zip';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('ok','Exported '+items.length+' pair'+(items.length>1?'s':'')+' as ZIP.');
+}
+async function exportFolder(){
+  if(!window.showDirectoryPicker){toast('warn','Folder export not supported here — using ZIP instead.');return exportZip();}
+  const items=exportItems();if(!items.length){toast('error','No captions to export yet.');return;}
+  let dir;try{dir=await window.showDirectoryPicker({mode:'readwrite'});}catch(e){if(e.name==='AbortError')return;toast('warn','Folder picker unavailable — using ZIP.');return exportZip();}
+  try{
+    for(const it of items){
+      const fh=await dir.getFileHandle(it.name+'.'+it.ext,{create:true});const w=await fh.createWritable();await w.write(await it.file.arrayBuffer());await w.close();
+      const th=await dir.getFileHandle(it.name+'.txt',{create:true});const tw=await th.createWritable();await tw.write(it.caption);await tw.close();
+    }
+    if(state.exportReadme){
+      const rh=await dir.getFileHandle('README.txt',{create:true});const rw=await rh.createWritable();await rw.write(readmeText(items));await rw.close();
+      const ah=await dir.getFileHandle('ai-toolkit.config.snippet.yaml',{create:true});const aw=await ah.createWritable();await aw.write(aiToolkitSnippet());await aw.close();
+    }
+    toast('ok','Saved '+items.length+' pair'+(items.length>1?'s':'')+' to folder.');
+  }catch(e){toast('error','Folder export failed: '+(e.message||e));}
+}
+
+/* =========================================================================
+   OLLAMA detect
+   ========================================================================= */
+async function detectOllama(){
+  const base=(state.settings.ollamaBaseUrl||'http://localhost:11434').replace(/\/+$/,'');
+  try{
+    const r=await fetch(base+'/api/tags',{signal:AbortSignal.timeout(8000)});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();const models=(j.models||[]).map(m=>m.name).filter(Boolean);
+    state.detected=models;
+    if(!models.length)toast('warn','Ollama is running but has no models. Try: ollama pull llama3.2-vision');
+    else toast('ok','Found '+models.length+' Ollama model(s).');
+    renderSettings();
+  }catch(e){toast('error','Could not reach Ollama. Start it with OLLAMA_ORIGINS=* . ('+(e.message||e)+')');}
+}
+
+/* =========================================================================
+   TOASTS
+   ========================================================================= */
+function toast(type,msg){
+  const id=uid();state.toasts.push({id,type,msg});renderToasts();
+  setTimeout(()=>{state.toasts=state.toasts.filter(t=>t.id!==id);renderToasts();},5000);
+}
+function renderToasts(){
+  const map={ok:I.check2,error:I.x,warn:I.alert,info:I.info};
+  document.getElementById('toasts').innerHTML=state.toasts.map(t=>
+    `<div class="toast ${t.type}">${map[t.type]||I.info}<span class="msg">${esc(t.msg)}</span>`+
+    `<button class="tx" aria-label="Dismiss notification" onclick="dismissToast('${t.id}')">${I.x}</button></div>`).join('');
+}
+function dismissToast(id){state.toasts=state.toasts.filter(t=>t.id!==id);renderToasts();}
+
+/* =========================================================================
+   RENDER — shell, sidebar, views
+   ========================================================================= */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+/* escape a user string for use inside a single-quoted JS string within an HTML attribute:
+   JS-escape backslash + quote first, then HTML-escape (the parser decodes entities back to \' for JS). */
+function jsq(s){return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));}
+function escapeRx(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+const STEPS=[['import','Import',I.images,'Add your photos'],['configure','Configure',I.sliders,'Trigger & rules'],['caption','Caption',I.wand,'Generate & review'],['export','Export',I.download,'Images + .txt']];
+
+function updateSidebar(){
+  const total=state.images.length, done=state.images.filter(i=>i.status==='done').length;
+  const counts={import:total?(''+total):'',configure:state.settings.trigger.word||'',caption:total?(done+'/'+total):'',export:done?(''+done):''};
+  document.getElementById('nav').innerHTML=STEPS.map((s,idx)=>{
+    const active=state.step===s[0];
+    return `<button class="step ${active?'active':''}" onclick="go('${s[0]}')">
+      ${active?'<span class="marker"></span>':''}
+      <span class="ico">${s[2]}</span>
+      <span class="txt"><span class="row1"><span class="lbl">${s[1]}</span>${counts[s[0]]?`<span class="cnt">${esc(counts[s[0]])}</span>`:''}</span>
+      <span class="hint"><span class="muted">${idx+1}.</span> ${s[3]}</span></span></button>`;
+  }).join('');
+  // settings hint
+  const info=PROVIDERS[state.settings.providerId];const keyOk=!info.needsKey||curKey(state.settings.providerId);
+  document.getElementById('setIco').innerHTML=I.settings;
+  document.getElementById('setHint').innerHTML=`<span class="dot" style="background:${info.color}"></span> ${esc(info.name)} <span style="color:${keyOk?'#6ee7b7':'#fcd34d'}">· ${keyOk?'ready':'no key'}</span>`;
+  // titlebar
+  const model=state.settings.modelByProvider[state.settings.providerId];
+  document.getElementById('tbRight').innerHTML=`<span class="dot" style="background:${info.color}"></span><span>${esc(info.name)}</span>${model?`<span class="muted">· ${esc(model)}</span>`:''}`;
+}
+function go(step){state.step=step;updateSidebar();renderView();}
+
+function renderView(){
+  const v=document.getElementById('view');v.className='view anim-fade';
+  if(state.step==='import')v.innerHTML=viewImport();
+  else if(state.step==='configure')v.innerHTML=viewConfigure();
+  else if(state.step==='caption'){v.innerHTML=viewCaption();afterCaptionRender();}
+  else if(state.step==='export')v.innerHTML=viewExport();
+  // retrigger animation
+  v.style.animation='none';void v.offsetWidth;v.style.animation='';
+}
+
+/* ---- Import view ---- */
+function prettySize(b){if(!b)return '';const mb=b/1048576;return mb>=1?mb.toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';}
+function viewImport(){
+  if(!state.images.length){
+    const ready=providerReady().ok;
+    return `<div class="center"><div class="card" style="max-width:580px;padding:48px 48px 52px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px">
+      ${!ready?`<div class="gs-banner"><div class="gs-spark">${I.sparkles}</div><div style="flex:1"><div style="font-family:var(--font-mono);font-weight:700;font-size:15px;color:var(--title)">First time? Pick a free model to begin</div><div class="muted" style="font-size:12.5px;margin-top:2px">Connect Google Gemini's free tier in ~30 seconds — no credit card needed.</div></div><button class="btn btn-primary btn-sm" onclick="openSettings()">Set up free ${I.arrow}</button></div>`:''}
+      <div class="big-ico" style="width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:rgba(201,200,207,.12);box-shadow:inset 0 0 0 1px rgba(201,200,207,.22);color:var(--accent-300)">${I.images}</div>
+      <div><h1 class="h1">Import your character images</h1>
+      <p class="sub" style="max-width:420px;margin-inline:auto">Drag &amp; drop photos anywhere, or pick a folder. Use 30–80+ varied shots of the same person for the best LoRA. No limit on how many you add.</p></div>
+      <div style="display:flex;gap:12px">
+        <button class="btn btn-primary" onclick="pickFiles(false)">${I.plus} Add images</button>
+        <button class="btn btn-ghost" onclick="pickFiles(true)">${I.folder} Add folder</button>
+      </div>
+      <p class="muted" style="font-size:12px">Supports PNG · JPG · WEBP · GIF · BMP · AVIF</p>
+    </div></div>`;
+  }
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div class="head"><div><h2 class="h2">Imported images</h2><p class="sub">${state.images.length} image${state.images.length>1?'s':''} ready</p></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost" onclick="pickFiles(false)">${I.plus} Add more</button>
+        <button class="btn btn-ghost" onclick="pickFiles(true)">${I.folder} Folder</button>
+        <button class="btn btn-subtle" onclick="clearImages()">${I.trash} Clear</button>
+        <button class="btn btn-primary" onclick="go('configure')">Configure ${I.arrow}</button>
+      </div></div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:24px"><div class="grid-import">
+    ${state.images.map(i=>`<div class="thumb"><img loading="lazy" src="${i.url}" alt="">
+      <div class="meta"><div class="fn">${esc(i.name)}</div><div class="fs">${prettySize(i.sizeBytes)}</div></div>
+      <button class="rm" aria-label="Remove image" onclick="removeImage('${i.id}')">${I.x}</button></div>`).join('')}
+    </div></div></div>`;
+}
+
+/* ---- Configure view ---- */
+const SUGGEST_ATTRS=['hair','outfit','makeup','glasses','hat','jewelry'];
+function viewConfigure(){
+  const s=state.settings, info=PROVIDERS[s.providerId], model=s.modelByProvider[s.providerId], keyOk=!info.needsKey||curKey(s.providerId);
+  const first=(s.trigger.mode==='literal'&&s.trigger.word.trim())?esc(s.trigger.word.trim()):'[trigger]';
+  return `<div style="max-width:1040px;margin:0 auto;padding:32px 24px">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px">
+      <div><h1 class="h1">Configure captioning</h1></div>
+      <button class="btn btn-primary" onclick="go('caption')">${I.wand} Start captioning ${I.arrow}</button>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px">
+      <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;align-items:center;gap:8px;color:var(--accent-300)">${I.tag}<h3 class="h2" style="font-size:16px;color:var(--title)">Trigger / first tag</h3></div>
+        <div class="field"><span class="label">Mode</span>
+          <div class="seg">
+            <button class="${s.trigger.mode==='placeholder'?'on':''}" onclick="setTrigger('mode','placeholder')">[trigger] placeholder</button>
+            <button class="${s.trigger.mode==='literal'?'on':''}" onclick="setTrigger('mode','literal')">Literal tag</button>
+          </div>
+          <span class="fh">${s.trigger.mode==='placeholder'?'Captions begin with the literal [trigger] placeholder. ai-toolkit substitutes your real trigger word at train time — the most portable option.':'Captions begin with the exact tag you type below. Use this if your trainer does not substitute [trigger].'}</span>
+        </div>
+        <div class="field"><span class="label">${s.trigger.mode==='literal'?'Trigger word (required)':'Trigger word (for preview & export hint)'}</span>
+          <input class="input" placeholder="e.g. zkw woman" value="${esc(s.trigger.word)}" oninput="setTrigger('word',this.value)">
+          <span class="fh">${I.info} Use a rare token + class word, e.g. <button class="link" onclick="setTrigger('word','zkw woman')">zkw woman</button>. Avoid “sks”.</span>
+        </div>
+        <div style="border:1px solid var(--line);background:rgba(14,14,22,.5);border-radius:11px;padding:14px">
+          <div class="label" style="margin-bottom:6px">Caption preview</div>
+          <code id="trigPreview" style="font-size:13px;color:#6ee7b7">${first}, sitting on a wooden stool, hands in lap, looking at the camera, plain grey background, waist-up, front view.</code>
+        </div>
+      </div>
+      <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:center;gap:8px;color:var(--accent-300)">${I.cpu}<h3 class="h2" style="font-size:16px;color:var(--title)">Captioning model</h3></div>
+        <div style="display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:rgba(14,14,22,.5);border-radius:11px;padding:12px">
+          <span class="pavatar" style="background:${info.color}22;color:${info.color}">${esc(info.name.slice(0,2))}</span>
+          <div style="min-width:0"><div style="font-size:14px;font-weight:500">${esc(info.name)}</div><div class="muted" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(model||'No model selected')}</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:${keyOk?'#6ee7b7':'#fcd34d'}">${I.shield} ${keyOk?'Ready to caption':info.name+' needs an API key'}</div>
+        <button class="btn btn-ghost" style="width:100%" onclick="openSettings()">Change provider / keys</button>
+        ${info.hasFree?`<div class="note note-ok">${esc(info.freeHint)}</div>`:''}
+      </div>
+      <div class="card" style="grid-column:1/-1;padding:20px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:center;gap:8px;color:var(--accent-300)">${I.shield}<h3 class="h2" style="font-size:16px;color:var(--title)">Variable attributes</h3></div>
+        <p class="sub" style="margin:0">By default every <em>normally-stable</em> trait (hair, signature outfit, etc.) is <strong style="color:var(--t-100)">omitted</strong> so it locks into the trigger and stays consistent. Add a trait here <strong style="color:var(--t-100)">only if it changes</strong> across your dataset — then it gets captioned and stays editable.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          ${SUGGEST_ATTRS.map(a=>{const on=s.variableAttributes.includes(a);return `<button class="pill ${on?'on':''}" onclick="toggleAttr('${a}')">${on?'✓ ':'+ '}${a}</button>`;}).join('')}
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="input" style="max-width:280px" id="attrInput" placeholder="Add custom attribute…" onkeydown="if(event.key==='Enter')addAttrFromInput()">
+          <button class="btn btn-ghost" onclick="addAttrFromInput()">${I.plus} Add</button>
+        </div>
+        ${s.variableAttributes.length?`<div style="display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:12px;align-items:center"><span class="label">Will be captioned:</span>${s.variableAttributes.map(a=>`<span class="chip">${esc(a)}<button aria-label="Remove attribute" onclick="removeAttr('${jsq(a)}')">${I.x}</button></span>`).join('')}</div>`:''}
+      </div>
+      <div class="card" style="grid-column:1/-1;padding:20px;display:flex;flex-direction:column;gap:20px">
+        <h3 class="h2" style="font-size:16px">Advanced</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px">
+          <div class="field"><span class="label">Parallel requests · ${s.concurrency}</span>
+            <input type="range" min="1" max="10" value="${s.concurrency}" oninput="setAdv('concurrency',+this.value)">
+            <span class="fh">Higher = faster, but may hit provider rate limits.</span></div>
+          <div class="field"><span class="label">Lowercase captions</span>
+            <button class="toggle ${s.enforceLowercase?'on':''}" role="switch" aria-checked="${!!s.enforceLowercase}" aria-label="Lowercase captions" onclick="setAdv('enforceLowercase',${!s.enforceLowercase})"><span class="knob"></span></button>
+            <span class="fh">Forces lowercase output (recommended).</span></div>
+          <div class="field"><span class="label">Max tokens · ${s.maxTokens}</span>
+            <input type="range" min="160" max="1200" step="40" value="${s.maxTokens}" oninput="setAdv('maxTokens',+this.value)">
+            <span class="fh">Caption length cap per image.</span></div>
+        </div>
+      </div>
+    </div></div>`;
+}
+function setTrigger(k,v){state.settings.trigger[k]=v;saveSettings();recomputeCaptions();
+  if(k==='word'){const el=document.getElementById('trigPreview');if(el){
+    const t=state.settings.trigger;
+    const first=(t.mode==='literal'&&t.word.trim())?t.word.trim():'[trigger]';
+    el.textContent=first+', sitting on a wooden stool, hands in lap, looking at the camera, plain grey background, waist-up, front view.';}}
+  if(k==='mode')renderView();updateSidebar();}
+function recomputeCaptions(){state.images.forEach(i=>{if(!i.edited&&i.rawCaption){i.caption=cleanCaption(i.rawCaption,{trigger:state.settings.trigger,enforceLowercase:state.settings.enforceLowercase});persistCaption(i);}});}
+function toggleAttr(a){const arr=state.settings.variableAttributes;const idx=arr.indexOf(a);if(idx>=0)arr.splice(idx,1);else arr.push(a);saveSettings();renderView();}
+function addAttrFromInput(){const el=document.getElementById('attrInput');if(!el)return;const v=el.value.trim().toLowerCase();if(v&&!state.settings.variableAttributes.includes(v)){state.settings.variableAttributes.push(v);saveSettings();renderView();}}
+function removeAttr(a){state.settings.variableAttributes=state.settings.variableAttributes.filter(x=>x!==a);saveSettings();renderView();}
+function setAdv(k,v){state.settings[k]=v;saveSettings();if(k==='enforceLowercase')recomputeCaptions();renderView();}
+
+/* ---- Caption view ---- */
+function viewCaption(){
+  if(!state.images.length)return `<div class="center"><div class="card" style="max-width:420px;padding:48px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px"><span class="big-ico" style="color:var(--t-400)">${I.images}</span><div><h2 class="h2">No images yet</h2><p class="sub">Import some photos to start captioning.</p></div><button class="btn btn-primary" onclick="go('import')">Go to Import</button></div></div>`;
+  return `<div style="display:flex;flex-direction:column;height:100%">
+    <div id="capToolbar"></div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:24px"><div class="grid2" id="capGrid">
+      ${state.images.map(captionCardHTML).join('')}
+    </div></div></div>`;
+}
+function afterCaptionRender(){renderCaptionToolbar();}
+function renderCaptionToolbar(){
+  const el=document.getElementById('capToolbar');if(!el)return;
+  const total=state.images.length, done=state.images.filter(i=>i.status==='done').length;
+  const failed=state.images.filter(i=>i.status==='error'||i.status==='refused').length;
+  const pending=state.images.filter(i=>i.status==='pending').length;
+  const processed=state.images.filter(i=>['done','error','refused'].includes(i.status)).length;
+  const pct=total?Math.round(processed/total*100):0;
+  const info=PROVIDERS[state.settings.providerId], keyOk=!info.needsKey||curKey(state.settings.providerId);
+  el.innerHTML=`<div style="border-bottom:1px solid var(--line);padding:16px 24px">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+      <div><h2 class="h2">Caption &amp; review</h2><p class="sub">${done} done · ${pending} pending${failed>0?` · <span style="color:#fcd34d">${failed} need attention</span>`:''}</p></div>
+      <div style="display:flex;gap:8px">
+        ${done>0&&!state.running?`<button class="btn btn-ghost" onclick="openReview()">${I.search} Review</button>`:''}
+        ${failed>0&&!state.running?`<button class="btn btn-ghost" onclick="runFailed()">${I.refresh} Retry ${failed}</button>`:''}
+        ${pending>0&&!state.running&&done>0?`<button class="btn btn-ghost" onclick="runUncaptioned()">${I.sparkles} Caption remaining</button>`:''}
+        ${state.running?`<button class="btn btn-danger" onclick="stopRun()">${I.stop} Stop</button>`:`<button class="btn btn-primary" onclick="runAll()">${I.wand} ${done>0?'Regenerate all':'Generate all captions'}</button>`}
+        <button class="btn btn-ghost" ${done===0?'disabled':''} onclick="go('export')">Export ${I.arrow}</button>
+      </div>
+    </div>
+    ${(state.running||processed>0)?`<div style="display:flex;align-items:center;gap:12px;margin-top:12px"><div class="progress"><div class="bar" style="width:${pct}%"></div></div><span style="font-size:12px;color:var(--t-300);font-variant-numeric:tabular-nums">${pct}%</span></div>`:''}
+    ${!keyOk?`<button onclick="openSettings()" class="note note-warn" style="width:100%;text-align:left;border:none;cursor:pointer;margin-top:12px;background:rgba(251,191,36,.1)">${esc(info.name)} needs an API key before you can caption — click to open Settings.</button>`:''}
+  </div>`;
+}
+const ST_LABEL={queued:['st-queued','queued',''],running:['st-running','captioning',I.refresh],done:['st-done','done',I.check],error:['st-error','error',I.alert],refused:['st-refused','refused',I.shieldAlert]};
+function statusHTML(st){const m=ST_LABEL[st];if(!m)return '';return `<span class="st ${m[0]}">${m[2]||''} ${m[1]}</span>`;}
+function captionCardHTML(i){
+  const wc=wordCount(i.caption);
+  return `<div class="card cap-card" id="card-${i.id}">
+    <div class="cap-thumb"><img loading="lazy" src="${i.url}" alt="">${i.status==='running'?`<div class="spin"><span class="spin-ring"></span></div>`:''}</div>
+    <div class="cap-body">
+      <div class="cap-top"><span class="cap-name" title="${esc(i.name)}">${esc(i.name)}</span><span id="badge-${i.id}">${statusHTML(i.status)}</span></div>
+      <textarea class="cap-ta" id="ta-${i.id}" spellcheck="false" placeholder="${i.status==='error'?esc(i.error||'Failed — try again'):'No caption yet — click Generate'}" oninput="onEdit('${i.id}',this.value)">${esc(i.caption)}</textarea>
+      <div id="extra-${i.id}">${extraHTML(i)}</div>
+      <div class="cap-foot">
+        <span id="wc-${i.id}" style="font-size:11px;color:${wcColor(wc)}">${wc} word${wc===1?'':'s'}${i.edited?' · edited':''}</span>
+        <div style="display:flex;gap:4px">
+          <button class="btn btn-subtle btn-sm" aria-label="Copy caption" onclick="copyCap('${i.id}',this)">${I.copy}</button>
+          <button class="btn btn-subtle btn-sm" aria-label="Regenerate caption" ${state.running?'disabled':''} onclick="runOne('${i.id}')">${I.refresh}</button>
+        </div>
+      </div>
+    </div></div>`;
+}
+function extraHTML(i){
+  if(i.status==='refused')return `<div style="margin-top:6px;font-size:11px;color:#fcd34d">Model refused this image. Switch to an uncensored backend (Ollama or OpenRouter) for suggestive content.</div>`;
+  if(i.status==='error'&&i.error)return `<div style="margin-top:6px;font-size:11px;color:#fca5a5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(i.error)}">${esc(i.error)}</div>`;
+  return '';
+}
+function wcColor(wc){return wc===0?'var(--t-400)':(wc<6||wc>45?'#fcd34d':'#6ee7b7');}
+function updateCard(id){
+  const i=state.images.find(x=>x.id===id);if(!i)return;
+  const card=document.getElementById('card-'+id);if(!card)return;
+  const badge=document.getElementById('badge-'+id);if(badge)badge.innerHTML=statusHTML(i.status);
+  const thumb=card.querySelector('.cap-thumb');
+  const hasSpin=thumb.querySelector('.spin');
+  if(i.status==='running'&&!hasSpin)thumb.insertAdjacentHTML('beforeend','<div class="spin"><span class="spin-ring"></span></div>');
+  if(i.status!=='running'&&hasSpin)hasSpin.remove();
+  const ta=document.getElementById('ta-'+id);
+  if(ta&&document.activeElement!==ta)ta.value=i.caption;
+  if(ta)ta.placeholder=i.status==='error'?(i.error||'Failed — try again'):'No caption yet — click Generate';
+  const ex=document.getElementById('extra-'+id);if(ex)ex.innerHTML=extraHTML(i);
+  const wcEl=document.getElementById('wc-'+id);if(wcEl){const wc=wordCount(i.caption);wcEl.style.color=wcColor(wc);wcEl.textContent=wc+' word'+(wc===1?'':'s')+(i.edited?' · edited':'');}
+}
+function onEdit(id,val){const i=state.images.find(x=>x.id===id);if(!i)return;i.caption=val;i.edited=true;if(val.trim())i.status='done';
+  persistCaption(i);
+  const wcEl=document.getElementById('wc-'+id);if(wcEl){const wc=wordCount(val);wcEl.style.color=wcColor(wc);wcEl.textContent=wc+' word'+(wc===1?'':'s')+' · edited';}
+  const badge=document.getElementById('badge-'+id);if(badge)badge.innerHTML=statusHTML(i.status);updateSidebar();}
+function copyCap(id,btn){const i=state.images.find(x=>x.id===id);if(!i||!i.caption)return;navigator.clipboard.writeText(i.caption);const o=btn.innerHTML;btn.innerHTML=I.check;setTimeout(()=>btn.innerHTML=o,1200);}
+function runAll(){runIds(state.images.map(i=>i.id));}
+function runOne(id){runIds([id]);}
+function runUncaptioned(){runIds(state.images.filter(i=>i.status==='pending'||i.status==='error').map(i=>i.id));}
+function runFailed(){runIds(state.images.filter(i=>i.status==='error'||i.status==='refused').map(i=>i.id));}
+
+/* ---- Export view ---- */
+function viewExport(){
+  if(!state.images.length)return `<div class="center"><div class="card" style="max-width:420px;padding:48px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px"><span class="big-ico" style="color:var(--t-400)">${I.download}</span><h2 class="h2">Nothing to export yet</h2><button class="btn btn-primary" onclick="go('import')">Go to Import</button></div></div>`;
+  const captioned=state.images.filter(i=>i.caption.trim()), missing=state.images.length-captioned.length;
+  const used=new Set();const previews=captioned.slice(0,4).map(i=>{let b=sanitizeBaseName(i.name.replace(/\.[^.]+$/,''));let c=b,n=2;while(used.has(c)){c=b+'_'+(n++);}used.add(c);return {img:c+'.'+i.ext,txt:c+'.txt',cap:i.caption};});
+  const fsa=!!window.showDirectoryPicker;
+  return `<div style="max-width:760px;margin:0 auto;padding:32px 24px">
+    <h1 class="h1">Export dataset</h1>
+    <p class="sub">Each image is written with a matching <code>.txt</code> caption file, ready for training.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:24px">
+      <div class="card stat"><span class="v">${state.images.length}</span><span class="l">Images</span></div>
+      <div class="card stat"><span class="v" style="color:#6ee7b7">${captioned.length}</span><span class="l">Captioned</span></div>
+      <div class="card stat"><span class="v" style="color:${missing?'#fcd34d':'var(--t-400)'}">${missing}</span><span class="l">Missing caption</span></div>
+    </div>
+    ${missing>0?`<div class="note note-warn" style="margin-top:12px;display:flex;gap:8px;align-items:center;background:rgba(251,191,36,.1)">${I.alert} ${missing} image${missing>1?'s have':' has'} no caption and will be skipped.</div>`:''}
+    <div class="card" style="margin-top:20px;padding:20px;display:flex;flex-direction:column;gap:16px">
+      <h3 class="h2" style="font-size:16px">Options</h3>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;gap:10px;align-items:center"><span style="color:var(--accent-300)">${state.exportZip?I.zip:I.folder}</span><div><div style="font-size:14px;font-weight:500">${state.exportZip?'Download as .zip':'Save to a folder'}</div><div class="muted" style="font-size:12px">${state.exportZip?'Works everywhere — unzip to get image + .txt pairs.':(fsa?'Writes loose files into a folder you choose.':'Not supported in this browser — will fall back to ZIP.')}</div></div></div>
+        <button class="toggle ${!state.exportZip?'on':''}" role="switch" aria-checked="${!state.exportZip}" aria-label="Save to folder instead of ZIP" onclick="state.exportZip=!state.exportZip;renderView()"><span class="knob"></span></button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:16px">
+        <div style="display:flex;gap:10px;align-items:center"><span style="color:var(--accent-300)">${I.file}</span><div><div style="font-size:14px;font-weight:500">Include README + ai-toolkit hint</div><div class="muted" style="font-size:12px">Trigger setup notes and a config snippet.</div></div></div>
+        <button class="toggle ${state.exportReadme?'on':''}" role="switch" aria-checked="${!!state.exportReadme}" aria-label="Include README and ai-toolkit hint" onclick="state.exportReadme=!state.exportReadme;renderView()"><span class="knob"></span></button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px;padding:20px;display:flex;flex-direction:column;gap:12px">
+      <h3 class="h2" style="font-size:16px">File preview</h3>
+      <div style="border:1px solid var(--line);background:rgba(14,14,22,.5);border-radius:11px;padding:12px" class="mono">
+        ${previews.length?previews.map(p=>`<div style="border-bottom:1px solid rgba(255,255,255,.04);padding:8px 0;font-size:12px"><div><span style="color:var(--accent-300)">${esc(p.img)}</span> <span class="muted">+</span> <span style="color:#6ee7b7">${esc(p.txt)}</span></div><div class="muted" style="margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(p.cap)}">↳ ${esc(p.cap)}</div></div>`).join(''):'<div class="muted">No captions yet.</div>'}
+      </div>
+      <p class="muted" style="font-size:12px">${state.settings.trigger.mode==='placeholder'?'Captions keep the literal [trigger] placeholder — your trainer substitutes the real word.':'Captions start with your literal trigger: "'+esc(state.settings.trigger.word||'(none set)')+'".'}</p>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:24px">
+      <button class="btn btn-ghost" onclick="go('caption')">Back to captions</button>
+      <button class="btn btn-primary" ${captioned.length===0?'disabled':''} onclick="${state.exportZip?'exportZip()':'exportFolder()'}">${I.check2} Export ${captioned.length} pair${captioned.length===1?'':'s'}</button>
+    </div>
+  </div>`;
+}
+
+/* =========================================================================
+   SETTINGS MODAL
+   ========================================================================= */
+let modalProvider=null;
+function openSettings(){modalProvider=state.settings.providerId;renderSettings();}
+function closeSettings(){document.getElementById('modalRoot').innerHTML='';updateSidebar();if(!state.running)renderView();}
+function selectProvider(id){state.settings.providerId=id;modalProvider=id;state.detected=[];saveSettings();renderSettings();updateSidebar();}
+function renderSettings(){
+  const id=modalProvider||state.settings.providerId, info=PROVIDERS[id], s=state.settings;
+  const hasKey=!!curKey(id), model=s.modelByProvider[id]||'';
+  const chips=(state.detected.length?state.detected.map(m=>[m,m,'installed']):info.models);
+  const recId=info.defaultModel;
+  const list=PROVIDER_ORDER.map(pid=>{const p=PROVIDERS[pid];const ok=!p.needsKey||curKey(pid);
+    return `<button class="pitem ${pid===id?'on':''}" onclick="selectProvider('${pid}')">
+      <span class="pavatar" style="background:${p.color}1f;color:${p.color};box-shadow:inset 0 0 0 1px ${p.color}3a">${esc(p.name.slice(0,2))}</span>
+      <span class="pdetail"><span style="font-size:13.5px;font-weight:600;color:var(--t-50);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span>
+      <span style="display:flex;gap:7px;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.05em">${p.recommended?'<span class="startflag">\u2605 START HERE</span>':''}${p.hasFree?'<span style="color:var(--ok)">FREE</span>':''}${p.uncensored?'<span style="color:var(--cyan)">NSFW OK</span>':''}</span></span>
+      <span class="dot" style="background:${ok?'var(--ok)':'var(--warn)'}"></span></button>`;}).join('');
+  const corsNote={good:'',header:'',maybe:'\u26a0 This provider may block direct browser requests (CORS). If captioning fails with a network/CORS error, try Gemini, OpenRouter, or Groq, or run it through a CORS-enabled proxy.',ollama:'Ollama must allow this page: start it with the environment variable OLLAMA_ORIGINS=* (then restart Ollama). Otherwise the browser will block the request.'}[info.cors];
+  const chipHTML=chips.map(m=>{const isRec=m[0]===recId;
+    return `<button class="pill ${model===m[0]?'on':''} ${isRec?'rec':''}" style="font-size:11.5px;padding:7px 12px" onclick="setModel('${id}','${jsq(m[0])}')" title="${esc(m[2]||'')}">${isRec?'<span class="recflag">rec</span>':''}${esc(m[1])}${m[2]?` <span class="muted">\u00b7 ${esc(m[2])}</span>`:''}</button>`;}).join('');
+  const keyBlock = info.needsKey ? (hasKey
+      ? `<div class="field"><div class="label" style="display:flex;align-items:center;gap:6px">${I.key} API key</div>
+          <div style="display:flex;gap:9px"><div class="note note-ok" style="flex:1;display:flex;align-items:center;gap:8px">${I.check} Connected \u2014 your key is saved in this browser</div><button class="btn btn-danger" onclick="removeKey('${id}')">${I.trash} Remove</button></div></div>`
+      : `<div class="quickstart">
+          <div class="qs-head">${I.sparkles} ${info.hasFree?'Get started \u2014 free':'Connect '+esc(info.name)}</div>
+          <div class="qs-step"><span class="qs-num">1</span><div class="qs-body"><div class="lead">Grab your ${info.hasFree?'free ':''}API key</div>
+            ${info.keyUrl?`<button class="btn btn-primary btn-sm" onclick="window.open('${info.keyUrl}','_blank')">${I.ext} Get a ${esc(info.name)} key</button>`:''}
+            <p class="muted" style="font-size:12px;margin:9px 0 0">Opens ${esc(info.name)} in a new tab. Sign in, create a key, then copy it.</p></div></div>
+          <div class="qs-step"><span class="qs-num">2</span><div class="qs-body"><div class="lead">Paste it here</div>
+            <div style="display:flex;gap:9px"><input type="password" class="input" id="keyInput" placeholder="Paste your ${esc(info.name)} API key" onkeydown="if(event.key==='Enter')saveKey('${id}')"><button class="btn btn-primary" onclick="saveKey('${id}')">Save</button></div></div></div>
+        </div>`)
+    : (info.keyUrl?`<div class="field"><button class="link" style="font-size:12px;align-self:flex-start" onclick="window.open('${info.keyUrl}','_blank')">${I.ext} Install / open ${esc(info.name)}</button></div>`:'');
+  const modelBlock = `<div class="field">
+        <div class="label" style="display:flex;align-items:center;justify-content:space-between"><span>Choose a model</span>${id==='ollama'?`<button class="link" style="font-size:11px" onclick="detectOllama()">${I.refresh} Detect installed</button>`:''}</div>
+        ${chips.length?`<div style="display:flex;flex-wrap:wrap;gap:8px">${chipHTML}</div>
+          <details class="advanced"><summary>Advanced \u00b7 enter a model id manually</summary><div class="adv-body"><input class="input" value="${esc(model)}" placeholder="model id" oninput="onModelInput('${id}',this.value)"></div></details>`
+          :`<input class="input" value="${esc(model)}" placeholder="${id==='custom'?'e.g. grok-4-vision':'model id'}" oninput="onModelInput('${id}',this.value)"><p class="muted" style="font-size:12px;margin:0">Type any vision-capable model id your endpoint serves.</p>`}
+      </div>`;
+  const body=`<div class="modal" onclick="event.stopPropagation()">
+    <div class="plist">
+      <div style="padding:20px 18px 14px"><div class="label">Providers</div><p class="muted" style="font-size:12px;margin:7px 0 0">Bring your own key \u00b7 stored locally</p></div>
+      <div style="flex:1;min-height:0;overflow:auto;padding:0 10px 14px;display:flex;flex-direction:column;gap:2px">${list}</div>
+    </div>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:flex-start;gap:15px;border-bottom:1px solid var(--line);padding:24px 72px 22px 28px">
+        <span class="pavatar" style="width:48px;height:48px;border-radius:14px;font-size:16px;background:${info.color}1f;color:${info.color};box-shadow:inset 0 0 0 1px ${info.color}3a">${esc(info.name.slice(0,2))}</span>
+        <div style="flex:1;min-width:0">
+          <h2 class="h2" style="font-size:22px">${esc(info.name)}</h2>
+          <p class="muted" style="font-size:13px;margin:5px 0 0;line-height:1.5">${esc(info.freeHint.split('.')[0])}.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:13px">
+            ${info.hasFree?`<span class="st st-done">${I.gift} free option</span>`:''}
+            ${info.uncensored?`<span class="st st-running">${I.unlock} handles NSFW</span>`:''}
+            ${!info.needsKey?`<span class="st st-queued">no key required</span>`:''}
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;min-height:0;overflow:auto;padding:24px 28px;display:flex;flex-direction:column;gap:24px">
+        ${(info.freeHint&&(hasKey||!info.needsKey))?`<div class="note note-info">${esc(info.freeHint)}</div>`:''}
+        ${corsNote?`<div class="note note-warn">${esc(corsNote)}</div>`:''}
+        ${keyBlock}
+        ${info.baseUrlCfg?`<div class="field">
+          <div class="label">Base URL</div>
+          <input class="input" value="${esc(id==='ollama'?s.ollamaBaseUrl:s.customBaseUrl)}" placeholder="${esc(info.defaultBaseUrl||'')}" oninput="setBaseUrl('${id}',this.value)">
+          <p class="muted" style="font-size:12px;margin:0">${id==='ollama'?'Where Ollama is listening (default http://localhost:11434).':'Any OpenAI-compatible /v1 endpoint.'}</p></div>`:''}
+        ${modelBlock}
+      </div>
+      <div style="border-top:1px solid var(--line);padding:14px 28px;font-size:11px;color:var(--t-400);display:flex;align-items:center;gap:7px">${I.shield} Keys stay in this browser (localStorage) and are sent only to the provider you choose.</div>
+    </div>
+    <button class="x" aria-label="Close settings" onclick="closeSettings()">${I.x}</button>
+  </div>`;
+  document.getElementById('modalRoot').innerHTML=`<div class="overlay" onclick="closeSettings()">${body}</div>`;
+}
+function saveKey(id){const el=document.getElementById('keyInput');if(!el)return;const v=el.value.trim();if(!v)return;state.keys[id]=v;saveKeys();renderSettings();updateSidebar();toast('ok',PROVIDERS[id].name+' key saved.');}
+function removeKey(id){delete state.keys[id];saveKeys();renderSettings();updateSidebar();}
+function setModel(id,v){state.settings.modelByProvider[id]=v;saveSettings();updateSidebar();
+  // live-update inputs without full re-render to keep focus: only re-render chips selection
+  const root=document.getElementById('modalRoot');if(root&&root.querySelector('.modal'))renderSettings();}
+function setBaseUrl(id,v){if(id==='ollama')state.settings.ollamaBaseUrl=v;else state.settings.customBaseUrl=v;saveSettings();}
+function onModelInput(id,v){state.settings.modelByProvider[id]=v;saveSettings();updateSidebar();}
+
+/* =========================================================================
+   CAPTION REVIEW — consistency analysis + find & replace
+   ========================================================================= */
+const RV_STOP=new Set(['a','an','the','and','or','of','to','in','on','at','with','by','for','from','her','his','hers','him','she','he','their','its','is','are','was','were','as','while','off','out','up','down','near','next','into','onto','over','toward','towards','that','this','it','view']);
+const RV_SYN=[['grey','gray'],['colour','color'],['sofa','couch'],['t-shirt','tee','tshirt','t-shirts'],['trousers','pants'],['sweater','jumper','pullover'],['sneakers','trainers'],['purse','handbag'],['jacket','coat'],['photo','picture','image'],['woman','lady','girl'],['man','guy'],['smiling','grinning'],['eyeglasses','spectacles','glasses'],['cap','hat'],['pavement','sidewalk'],['flat','apartment'],['lamp','light'],['beach','seaside'],['forest','woods'],['kid','child'],['mobile','cellphone','phone','smartphone']];
+function analyzeCaptions(){
+  const caps=state.images.filter(i=>i.caption&&i.caption.trim());
+  const total=caps.length, df={};
+  const trig=(state.settings.trigger.word||'').toLowerCase().split(/\s+/).filter(Boolean);
+  caps.forEach(i=>{
+    let t=i.caption.toLowerCase();
+    const ci=t.indexOf(',');if(ci>-1)t=t.slice(ci+1); // drop the trigger prefix
+    const words=new Set(t.split(/[^a-z0-9'-]+/).filter(w=>w.length>2&&!RV_STOP.has(w)&&!trig.includes(w)&&w!=='trigger'));
+    words.forEach(w=>df[w]=(df[w]||0)+1);
+  });
+  const bleed=Object.entries(df).filter(([w,c])=>total>=5&&c/total>=0.7).sort((a,b)=>b[1]-a[1]);
+  const syn=RV_SYN.map(g=>g.filter(w=>df[w])).filter(g=>g.length>1);
+  return {total,df,bleed,syn};
+}
+function openReview(){renderReview('','');}
+function renderReview(findVal,replVal){
+  const a=analyzeCaptions();
+  if(!a.total){toast('warn','No captions to review yet.');return;}
+  const bleedHTML=a.bleed.length
+    ?`<p class="muted" style="font-size:12px;margin:0 0 10px;line-height:1.55">These words appear in \u226570% of captions. A descriptor that repeats across most images <strong style="color:var(--t-100)">bleeds into the character identity</strong> instead of staying a controllable variable. Click one to load it into find &amp; replace, or make sure the trait really does appear in nearly every photo.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">${a.bleed.slice(0,30).map(([w,c])=>`<button class="pill" onclick="rvPick('${jsq(w)}')">${esc(w)} <span class="muted">\u00b7 ${c}/${a.total}</span></button>`).join('')}</div>`
+    :`<div class="note note-ok">${a.total<5?'Add at least 5 captions for repetition analysis.':'No descriptor repeats across \u226570% of captions \u2014 no identity bleed detected.'}</div>`;
+  const synHTML=a.syn.length
+    ?`<p class="muted" style="font-size:12px;margin:0 0 10px;line-height:1.55">You're using multiple words for what may be the same thing. The methodology wants <strong style="color:var(--t-100)">one consistent word per element</strong> \u2014 pick one and replace the others.</p>
+      <div style="display:flex;flex-direction:column;gap:8px">${a.syn.map(g=>`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${g.map(w=>`<button class="pill" onclick="rvPick('${jsq(w)}')">${esc(w)} <span class="muted">\u00b7 ${a.df[w]}</span></button>`).join('<span class="muted" style="font-size:11px">vs</span>')}</div>`).join('')}</div>`
+    :`<div class="note note-ok">No mixed synonyms detected (checked against common variant pairs).</div>`;
+  const body=`<div class="modal" style="flex-direction:column;width:min(680px,95vw);height:auto;max-height:88vh" onclick="event.stopPropagation()">
+    <div style="border-bottom:1px solid var(--line);padding:22px 64px 18px 26px">
+      <h2 class="h2" style="font-size:20px">Caption review</h2>
+      <p class="muted" style="font-size:12.5px;margin:5px 0 0">${a.total} caption${a.total===1?'':'s'} analyzed \u2014 keep wording consistent and stop stable traits from bleeding into the trigger.</p>
+    </div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:22px 26px;display:flex;flex-direction:column;gap:22px">
+      <div class="field">
+        <div class="label">Find &amp; replace across all captions</div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <input class="input" id="rvFind" style="flex:1;min-width:160px" placeholder="find\u2026" value="${esc(findVal||'')}" oninput="rvCount()" onkeydown="if(event.key==='Enter')reviewReplace()">
+          <input class="input" id="rvRepl" style="flex:1;min-width:160px" placeholder="replace with\u2026" value="${esc(replVal||'')}" onkeydown="if(event.key==='Enter')reviewReplace()">
+          <button class="btn btn-primary" onclick="reviewReplace()">Replace</button>
+        </div>
+        <span class="fh" id="rvCount" style="min-height:16px"></span>
+      </div>
+      <div class="field"><div class="label">Repeated descriptors \u00b7 identity-bleed risk</div>${bleedHTML}</div>
+      <div class="field"><div class="label">Word variants \u00b7 synonym drift</div>${synHTML}</div>
+    </div>
+    <button class="x" aria-label="Close review" onclick="closeSettings()">${I.x}</button>
+  </div>`;
+  document.getElementById('modalRoot').innerHTML=`<div class="overlay" onclick="closeSettings()">${body}</div>`;
+  rvCount();
+}
+function rvPick(w){const el=document.getElementById('rvFind');if(el){el.value=w;el.focus();rvCount();}}
+function rvCount(){
+  const fEl=document.getElementById('rvFind'),out=document.getElementById('rvCount');
+  if(!fEl||!out)return;const f=fEl.value;
+  if(!f){out.textContent='Case-insensitive. Edits are marked and saved automatically.';return;}
+  const rx=new RegExp(escapeRx(f),'i');
+  const n=state.images.filter(i=>i.caption&&rx.test(i.caption)).length;
+  out.textContent=n+' caption'+(n===1?'':'s')+' match'+(n===1?'es':'');
+}
+function reviewReplace(){
+  const fEl=document.getElementById('rvFind'),rEl=document.getElementById('rvRepl');
+  if(!fEl)return;const f=fEl.value,rep=rEl?rEl.value:'';
+  if(!f){toast('warn','Type something to find first.');return;}
+  const test=new RegExp(escapeRx(f),'i'), rx=new RegExp(escapeRx(f),'gi');
+  let n=0;
+  state.images.forEach(i=>{
+    if(i.caption&&test.test(i.caption)){
+      i.caption=i.caption.replace(rx,rep);i.edited=true;
+      if(i.caption.trim())i.status='done';
+      persistCaption(i);n++;
+    }
+  });
+  if(n){toast('ok','Replaced in '+n+' caption'+(n>1?'s':'')+'.');renderReview(f,rep);}
+  else toast('warn','No matches found.');
+}
+
+/* =========================================================================
+   DRAG & DROP (global)
+   ========================================================================= */
+let dragDepth=0;
+function showDrop(b){document.getElementById('dropRoot').innerHTML=b?`<div class="drop-ov"><div class="drop-box">${I.images}<div style="font-size:18px;font-weight:600">Drop images to import</div><div class="muted" style="font-size:13px">PNG · JPG · WEBP · folders welcome</div></div></div>`:'';}
+window.addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();dragDepth++;showDrop(true);}});
+window.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault();});
+window.addEventListener('dragleave',e=>{dragDepth--;if(dragDepth<=0){dragDepth=0;showDrop(false);}});
+window.addEventListener('drop',async e=>{e.preventDefault();dragDepth=0;showDrop(false);
+  if(!e.dataTransfer)return;const files=await filesFromDrop(e.dataTransfer);if(files.length)addFiles(files);});
+
+/* =========================================================================
+   INIT
+   ========================================================================= */
+document.getElementById('settingsBtn').onclick=openSettings;
+window.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings();});
+window.addEventListener('beforeunload',e=>{if(state.running){e.preventDefault();e.returnValue='';}});
+updateSidebar();renderView();
+</script>
+</body>
+</html>
