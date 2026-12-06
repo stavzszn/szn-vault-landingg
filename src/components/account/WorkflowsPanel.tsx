@@ -5,12 +5,12 @@ import { workflowsQuery, workflowDownloadUrl, type Workflow } from "@/lib/dashbo
 import { Check, Copy, Download, MoveHorizontal } from "lucide-react";
 import editBefore from "@/assets/wf-edit-outfit-before.png";
 import editAfter from "@/assets/wf-edit-outfit-after.png";
-import genjutsuClip from "@/assets/character-comparison/character-result.mp4.asset.json";
+import genjutsuClip from "@/assets/content-archive/clip-02.mp4.asset.json";
 import faceBefore from "@/assets/wf-face-before.png";
 import faceAfter from "@/assets/wf-face-after.png";
 import carouselBefore from "@/assets/wf-carousel-before.png";
 import carouselAfter from "@/assets/wf-carousel-after.png";
-import motionClip from "@/assets/wf-motion-after.mp4";
+import motionClip from "@/assets/content-archive/clip-03.mp4.asset.json";
 import i2vClip from "@/assets/wf-image-to-video-result.mp4.asset.json";
 import datasetGrid from "@/assets/wf-dataset-grid.png.asset.json";
 import gallery1 from "@/assets/gallery-1.png";
@@ -30,7 +30,7 @@ function coverFor(w: Workflow, i: number): Cover {
   if (t.includes("edit")) return { kind: "compare", before: editBefore, after: editAfter };
   if (t.includes("carousel") || t.includes("pose")) return { kind: "compare", before: carouselBefore, after: carouselAfter };
   if (t.includes("genjutsu")) return { kind: "video", src: genjutsuClip.url };
-  if (t.includes("motion")) return { kind: "video", src: motionClip };
+  if (t.includes("motion")) return { kind: "video", src: motionClip.url };
   if (t.includes("video")) return { kind: "video", src: i2vClip.url };
   if (t.includes("dataset")) return { kind: "image", src: datasetGrid.url };
   return { kind: "image", src: fallbacks[i % fallbacks.length]! };
