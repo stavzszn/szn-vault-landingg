@@ -53,6 +53,7 @@ function DownloadButton({ workflow }: { workflow: Workflow }) {
         document.body.appendChild(a);
         a.click();
         a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       } catch {
         alert("This file could not be downloaded. Please try again.");
       }

@@ -58,10 +58,19 @@ export const workflowFilesQuery = {
   },
 };
 
+// Paid files are fetched with the member's own session (storage access rules are
+// checked on every request) and handed to the browser as a local blob link, so
+// no shareable signed link ever exists.
 export async function workflowDownloadUrl(path: string): Promise<string> {
-  const { data, error } = await supabase.storage.from(WORKFLOW_BUCKET).createSignedUrl(path, 10, { download: path.split("/").pop() ?? true });
+  const { data, error } = await supabase.storage.from(WORKFLOW_BUCKET).download(path);
   if (error) throw error;
-  return data.signedUrl;
+  return URL.createObjectURL(data);
+}
+
+async function privateImageUrl(path: string): Promise<string | null> {
+  const { data, error } = await supabase.storage.from(PROMPT_IMAGE_BUCKET).download(path);
+  if (error || !data) return null;
+  return URL.createObjectURL(data);
 }
 
 export async function guideFileUrl(path: string): Promise<string> {
@@ -73,8 +82,7 @@ export async function guideFileUrl(path: string): Promise<string> {
 export async function promptImageSrc(value: string): Promise<string | null> {
   if (!value) return null;
   if (/^https?:/i.test(value)) return value;
-  const { data } = await supabase.storage.from(PROMPT_IMAGE_BUCKET).createSignedUrl(value, 300);
-  return data?.signedUrl ?? null;
+  return privateImageUrl(value);
 }
 
 export const guidesQuery = {
@@ -95,8 +103,8 @@ export const promptsQuery = {
     const paths = rows.map((row) => row.image_url).filter((url): url is string => !!url && !/^https?:/i.test(url));
     const signed = new Map<string, string>();
     if (paths.length) {
-      const { data: urls } = await supabase.storage.from(PROMPT_IMAGE_BUCKET).createSignedUrls(paths, 300);
-      for (const url of urls ?? []) if (url.path && url.signedUrl) signed.set(url.path, url.signedUrl);
+      const urls = await Promise.all(paths.map(async (path) => [path, await privateImageUrl(path)] as const));
+      for (const [path, url] of urls) if (url) signed.set(path, url);
     }
     return rows.map((row) => ({
       ...row,

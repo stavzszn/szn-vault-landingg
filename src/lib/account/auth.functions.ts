@@ -50,28 +50,14 @@ export const signUpAccount = createServerFn({ method: "POST" })
         options: { redirectTo: "https://sznvault.com/account" },
       });
 
-    let { data: linkData, error } = await generateSignupLink();
+    const { data: linkData, error } = await generateSignupLink();
 
-    // A previous attempt may have created an unconfirmed account through
-    // Supabase's built-in mailer. Replace only that unconfirmed account so the
-    // new branded email contains a valid confirmation link.
-    if (error && (error.code === "user_already_exists" || error.message.toLowerCase().includes("already registered"))) {
-      const { data: usersData, error: lookupError } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-      const existing = usersData?.users.find((user) => user.email?.toLowerCase() === data.email);
-      if (lookupError || !existing) {
-        await recordAttempt(false);
-        return { ok: false, error: "Could not create the account. Please try again." };
-      }
-      if (existing.email_confirmed_at) {
-        await recordAttempt(false);
-        return { ok: false, error: "An account with this email already exists. Try logging in." };
-      }
-      const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(existing.id);
-      if (deleteError) {
-        await recordAttempt(false);
-        return { ok: false, error: "Could not create the account. Please try again." };
-      }
-      ({ data: linkData, error } = await generateSignupLink());
+    // An existing account (confirmed or not) gets the same neutral answer as a
+    // new sign-up, so the form never reveals which emails are registered and
+    // never touches another person's account.
+    if (error && (error.code === "user_already_exists" || error.code === "email_exists" || error.message.toLowerCase().includes("already registered"))) {
+      await recordAttempt(false);
+      return { ok: true };
     }
 
     if (error || !linkData.properties?.action_link || !linkData.user?.id) {
