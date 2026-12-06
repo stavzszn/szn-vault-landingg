@@ -1,8 +1,11 @@
 import { z } from "zod";
 
-export const SIGNUP_EMAIL_LIMIT = 5;
-export const SIGNUP_IP_LIMIT = 20;
+export const SIGNUP_SESSION_LIMIT = 20;
 export const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
+
+export function isSignupSessionLimited(attemptCount: number): boolean {
+  return attemptCount >= SIGNUP_SESSION_LIMIT;
+}
 
 export const signUpSchema = z.object({
   email: z

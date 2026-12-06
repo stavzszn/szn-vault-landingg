@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import {
-  SIGNUP_IP_LIMIT,
   SIGNUP_WINDOW_MS,
+  isSignupSessionLimited,
   signUpSchema,
 } from "./auth-rules";
 
@@ -10,29 +10,33 @@ type SignUpResult = { ok: true } | { ok: false; error: string };
 export const signUpAccount = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => signUpSchema.parse(data))
   .handler(async ({ data }): Promise<SignUpResult> => {
-    const { getRequest } = await import("@tanstack/react-start/server");
+    const { getSignupAttemptKey } = await import("./signup-session.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
 
-    const forwarded = getRequest().headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
-    const ip = forwarded.slice(0, 100).replace(/[^a-zA-Z0-9:.-]/g, "") || null;
+    let attemptKey: string;
+    try {
+      attemptKey = await getSignupAttemptKey();
+    } catch {
+      return { ok: false, error: "Could not start sign-up securely. Please try again." };
+    }
     const since = new Date(Date.now() - SIGNUP_WINDOW_MS).toISOString();
 
     const recordAttempt = (success: boolean) =>
-      supabaseAdmin.from("signup_attempts").insert({ email: data.email, ip, success });
+      supabaseAdmin.from("signup_attempts").insert({ email: data.email, ip: attemptKey, success });
 
-    // Only the caller's own network is rate-limited: counting attempts per
-    // submitted email would let anyone lock another person out of sign-up.
-    const ipAttempts = ip
-      ? await supabaseAdmin
+    // Never use submitted emails or forwarding headers as blocking keys.
+    // Only an encrypted, server-issued session selects its own attempt rows.
+    const sessionAttempts = await supabaseAdmin
           .from("signup_attempts")
           .select("id", { count: "exact", head: true })
-          .eq("ip", ip)
-          .gte("created_at", since)
-      : { count: 0 };
+          .eq("ip", attemptKey)
+          .gte("created_at", since);
 
-    if ((ipAttempts.count ?? 0) >= SIGNUP_IP_LIMIT) {
-      await recordAttempt(false);
+    if (sessionAttempts.error) {
+      return { ok: false, error: "Could not start sign-up securely. Please try again." };
+    }
+    if (isSignupSessionLimited(sessionAttempts.count ?? 0)) {
       return { ok: false, error: "Too many sign-up attempts. Please try again in an hour." };
     }
 

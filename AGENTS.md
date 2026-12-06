@@ -19,3 +19,4 @@
 - Use the shared workflow-preview color token for every archive workflow media frame so backgrounds remain consistent without per-item styling.
 - Reuse the existing connected account and content database without replaying source migrations; member content and private files use existing RLS, and admin mutations require the existing user_roles admin role.
 - Access is per purchase email: the Whop webhook (src/routes/api/public/webhooks/whop.ts) records a row in the shared licenses table (hidden internal key, whop_order_id = membership id); access needs a confirmed email matching an active row, checked server-side, so the other SZN VAULT app keeps working without schema changes.
+- Sign-up attempt limits use an encrypted server-issued session and namespaced keys in the existing attempt table, never caller-supplied forwarding headers or emails, so attackers cannot block another network or buyer; this session does not grant account or content access.

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { SIGNUP_EMAIL_LIMIT, SIGNUP_IP_LIMIT, signUpSchema } from "./auth-rules";
+import { isSignupSessionLimited, signUpSchema } from "./auth-rules";
 
 const valid = { email: "Buyer@Example.com", password: "a-safe-password" };
 
@@ -20,7 +20,11 @@ test("sign-up rejects malformed email input", () => {
   assert.equal(signUpSchema.safeParse({ ...valid, email: "buyer@example.com,admin@example.com" }).success, false);
 });
 
-test("sign-up attempts are limited per email and network", () => {
-  assert.equal(SIGNUP_EMAIL_LIMIT, 5);
-  assert.equal(SIGNUP_IP_LIMIT, 20);
+test("a sign-up session can make fewer than 20 attempts", () => {
+  assert.equal(isSignupSessionLimited(19), false);
+});
+
+test("a sign-up session is blocked from its twentieth attempt onward", () => {
+  assert.equal(isSignupSessionLimited(20), true);
+  assert.equal(isSignupSessionLimited(21), true);
 });
