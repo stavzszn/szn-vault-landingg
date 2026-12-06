@@ -74,9 +74,9 @@ async function privateImageUrl(path: string): Promise<string | null> {
 }
 
 export async function guideFileUrl(path: string): Promise<string> {
-  const { data, error } = await supabase.storage.from(GUIDE_BUCKET).createSignedUrl(path, 10);
+  const { data, error } = await supabase.storage.from(GUIDE_BUCKET).download(path);
   if (error) throw error;
-  return data.signedUrl;
+  return URL.createObjectURL(data);
 }
 
 export async function promptImageSrc(value: string): Promise<string | null> {

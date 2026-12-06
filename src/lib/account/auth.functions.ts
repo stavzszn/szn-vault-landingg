@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import {
-  SIGNUP_EMAIL_LIMIT,
   SIGNUP_IP_LIMIT,
   SIGNUP_WINDOW_MS,
   signUpSchema,
@@ -22,22 +21,17 @@ export const signUpAccount = createServerFn({ method: "POST" })
     const recordAttempt = (success: boolean) =>
       supabaseAdmin.from("signup_attempts").insert({ email: data.email, ip, success });
 
-    const [emailAttempts, ipAttempts] = await Promise.all([
-      supabaseAdmin
-        .from("signup_attempts")
-        .select("id", { count: "exact", head: true })
-        .eq("email", data.email)
-        .gte("created_at", since),
-      ip
-        ? supabaseAdmin
-            .from("signup_attempts")
-            .select("id", { count: "exact", head: true })
-            .eq("ip", ip)
-            .gte("created_at", since)
-        : Promise.resolve({ count: 0 }),
-    ]);
+    // Only the caller's own network is rate-limited: counting attempts per
+    // submitted email would let anyone lock another person out of sign-up.
+    const ipAttempts = ip
+      ? await supabaseAdmin
+          .from("signup_attempts")
+          .select("id", { count: "exact", head: true })
+          .eq("ip", ip)
+          .gte("created_at", since)
+      : { count: 0 };
 
-    if ((emailAttempts.count ?? 0) >= SIGNUP_EMAIL_LIMIT || (ipAttempts.count ?? 0) >= SIGNUP_IP_LIMIT) {
+    if ((ipAttempts.count ?? 0) >= SIGNUP_IP_LIMIT) {
       await recordAttempt(false);
       return { ok: false, error: "Too many sign-up attempts. Please try again in an hour." };
     }
