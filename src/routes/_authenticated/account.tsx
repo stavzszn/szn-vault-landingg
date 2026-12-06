@@ -23,7 +23,7 @@ const TABS: { id: DashboardTab; label: string; icon: LucideIcon }[] = [
   { id: "caption-studio", label: "Caption Studio", icon: Captions },
 ];
 const CHECKOUT = "https://whop.com/checkout/plan_Bo8NofFDjnPco";
-const DISCORD = "https://discord.gg/MkHv3SSGZ3";
+const DISCORD = "https://discord.gg/sznvault";
 
 export const Route = createFileRoute("/_authenticated/account")({
   staticData: { sitemap: false },

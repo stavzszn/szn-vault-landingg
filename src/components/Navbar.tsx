@@ -5,7 +5,7 @@ const logoUrl = "/logo.png";
 
 const tabs = ["MAIN", "ARCHIVE", "DISCORD"] as const;
 
-const DISCORD_URL = "https://discord.gg/MkHv3SSGZ3";
+const DISCORD_URL = "https://discord.gg/sznvault";
 
 export function Navbar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });

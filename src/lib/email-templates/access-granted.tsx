@@ -3,7 +3,7 @@ import { Body, Button, Container, Head, Heading, Hr, Html, Img, Preview, Section
 import type { TemplateEntry } from './registry'
 
 const SIGNUP_URL = 'https://sznvault.com/auth?mode=signup'
-const DISCORD_URL = 'https://discord.gg/MkHv3SSGZ3'
+const DISCORD_URL = 'https://discord.gg/sznvault'
 
 const AccessEmail = () => (
   <Html lang="en" dir="ltr">
