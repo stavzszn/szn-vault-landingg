@@ -82,7 +82,7 @@ function AccountPage() {
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-primary text-xl font-bold text-primary-foreground">{name.charAt(0)}</span>
-            <h1 className="truncate text-4xl font-extrabold tracking-tight sm:text-6xl">Hi, {name}.</h1>
+            <h1 className="truncate text-4xl font-extrabold tracking-tight sm:text-6xl">Welcome to SZNVAULT</h1>
           </div>
           <button onClick={signOut} className="shrink-0 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">Sign out</button>
         </div>
