@@ -7,6 +7,10 @@ export function isSignupSessionLimited(attemptCount: number): boolean {
   return attemptCount >= SIGNUP_SESSION_LIMIT;
 }
 
+export function signupConfirmationEmailKey(userId: string, confirmationToken: string): string {
+  return `signup-${userId}-${confirmationToken}`;
+}
+
 export const signUpSchema = z.object({
   email: z
     .string()

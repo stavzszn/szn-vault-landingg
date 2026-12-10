@@ -81,7 +81,7 @@ export function AuthPanel({ initialMode = "signin", afterAuth }: { initialMode?:
       if (signInError) {
         setError(
           signInError.code === "email_not_confirmed"
-            ? "Please confirm your email first — check your inbox and spam folder."
+            ? "Please confirm your email first. To resend the link, use Sign up again with the same email and password."
             : "Wrong email or password.",
         );
         return;

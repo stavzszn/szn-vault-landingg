@@ -3,6 +3,7 @@ import {
   SIGNUP_WINDOW_MS,
   isSignupSessionLimited,
   signUpSchema,
+  signupConfirmationEmailKey,
 } from "./auth-rules";
 
 type SignUpResult = { ok: true } | { ok: false; error: string };
@@ -58,7 +59,7 @@ export const signUpAccount = createServerFn({ method: "POST" })
       return { ok: true };
     }
 
-    if (error || !linkData.properties?.action_link || !linkData.user?.id) {
+    if (error || !linkData.properties?.action_link || !linkData.properties?.hashed_token || !linkData.user?.id) {
       console.error("Sign-up link generation failed", error?.code ?? "missing_link");
       await recordAttempt(false);
       return { ok: false, error: "Could not create the account. Please try again." };
@@ -73,13 +74,15 @@ export const signUpAccount = createServerFn({ method: "POST" })
           recipient: data.email,
           confirmationUrl: linkData.properties.action_link,
         },
-        idempotencyKey: `signup-${userId}`,
+        // A fresh token means a real resend, while a repeated request for the
+        // same link remains deduplicated by the email service.
+        idempotencyKey: signupConfirmationEmailKey(userId, linkData.properties.hashed_token),
       });
       if (!result.sent) throw new Error("recipient_suppressed");
     } catch (sendError) {
       console.error("Confirmation email failed", sendError instanceof Error ? sendError.message : "unknown");
-      // Do not leave an account that cannot be confirmed or signed in.
-      await supabaseAdmin.auth.admin.deleteUser(userId);
+      // Keep the unconfirmed account: signing up again generates a fresh link
+      // and must never delete an existing person's account.
       await recordAttempt(false);
       return { ok: false, error: "Could not send the confirmation email. Please try again." };
     }
