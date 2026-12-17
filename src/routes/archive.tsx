@@ -7,6 +7,7 @@ import { contentItems } from "@/lib/content-items";
 import { ArchiveWorkflows } from "@/components/ArchiveWorkflows";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import { DeferredImage, DeferredVideo } from "@/components/DeferredMedia";
 
 const collections = [
   { id: "content", label: "Content" },
@@ -90,9 +91,9 @@ function Archive() {
                             aria-label={`Open ${item.kind === "video" ? "clip" : "photo"} ${i + 1}`}
                           >
                             {item.kind === "video" ? (
-                              <video src={item.src} muted autoPlay loop playsInline preload="metadata" aria-label={item.alt} className="block h-auto w-full" />
+                              <DeferredVideo src={item.src} muted autoPlay loop playsInline width={768} height={1376} aria-label={item.alt} className="block h-auto w-full" />
                             ) : (
-                              <img src={item.src} alt={item.alt} loading="lazy" className="block h-auto w-full transition-transform duration-500 hover:scale-[1.03]" />
+                              <DeferredImage src={item.src} alt={item.alt} width={1088} height={1920} className="block h-auto w-full transition-transform duration-500 hover:scale-[1.03]" />
                             )}
                           </Button>
                         );

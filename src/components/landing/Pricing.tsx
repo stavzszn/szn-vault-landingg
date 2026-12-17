@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import { Section, Heading } from "./Primitives";
 import showcaseImg from "@/assets/pricing-showcase.png";
 import { VAULT_PRICING } from "@/lib/pricing";
+import { DeferredImage } from "@/components/DeferredMedia";
 
 export const CHECKOUT_URL = "https://whop.com/checkout/plan_Bo8NofFDjnPco";
 
@@ -24,9 +25,11 @@ export function Pricing() {
       <Heading>Everything you could <span>ever need.</span></Heading>
       <div className="relative mt-10 grid gap-8 overflow-hidden rounded-[2rem] border border-nav-border bg-nav-pill/60 p-5 shadow-soft glow-soft sm:p-8 md:grid-cols-2">
         <div className="self-center">
-          <img
+          <DeferredImage
             src={showcaseImg}
             alt="AI character with long black hair and a black tank top covering her face with her hand while holding a glass pipe indoors"
+            width={1088}
+            height={1920}
             className="max-h-[660px] w-full rounded-3xl border border-nav-border object-cover object-[center_25%]"
           />
         </div>

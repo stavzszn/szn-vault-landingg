@@ -7,6 +7,7 @@ import resultClip from "@/assets/wf-image-to-video-result.mp4.asset.json";
 import wfEditOutfitBefore from "@/assets/wf-edit-outfit-before.png";
 import wfEditOutfitAfter from "@/assets/wf-edit-outfit-after.png";
 import datasetGrid from "@/assets/wf-dataset-grid.png.asset.json";
+import { DeferredImage, DeferredVideo } from "@/components/DeferredMedia";
 
 type Media = { src: string; kind: "image" | "video"; alt: string; label?: string };
 type Group = { group: string; items: Media[]; compare?: boolean };
@@ -85,9 +86,9 @@ function MediaView({ media, bare = false }: { media: Media; bare?: boolean }) {
     ? "block h-full w-full object-cover"
     : "block h-auto w-full rounded-2xl border border-nav-border";
   if (media.kind === "video") {
-    return <video src={media.src} autoPlay muted loop playsInline aria-label={media.alt} className={cls} draggable={false} />;
+    return <DeferredVideo src={media.src} autoPlay muted loop playsInline aria-label={media.alt} className={cls} draggable={false} />;
   }
-  return <img src={media.src} alt={media.alt} loading="lazy" draggable={false} className={cls} />;
+  return <DeferredImage src={media.src} alt={media.alt} draggable={false} className={cls} />;
 }
 
 function CompareView({ group }: { group: Group }) {

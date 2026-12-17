@@ -1,5 +1,6 @@
 import { Workflow } from "lucide-react";
 import { archiveWorkflows } from "@/lib/archive-workflows";
+import { DeferredImage, DeferredVideo } from "@/components/DeferredMedia";
 
 export function ArchiveWorkflows() {
   return (
@@ -9,9 +10,9 @@ export function ArchiveWorkflows() {
           <div className="workflow-card-preview relative flex aspect-[6/5] items-center justify-center overflow-hidden rounded-lg border border-nav-border bg-workflow-preview">
             {workflow.preview ? (
               workflow.preview.kind === "video" ? (
-                <video src={workflow.preview.src} controls muted loop playsInline preload="metadata" aria-label={`${workflow.title} example`} className="relative z-10 h-full w-full object-contain" />
+                <DeferredVideo src={workflow.preview.src} controls muted loop playsInline aria-label={`${workflow.title} example`} className="relative z-10 h-full w-full object-contain" />
               ) : (
-                <img src={workflow.preview.src} alt={`${workflow.title} example`} loading="lazy" className="relative z-10 h-full w-full object-contain" />
+                <DeferredImage src={workflow.preview.src} alt={`${workflow.title} example`} className="relative z-10 h-full w-full object-contain" />
               )
             ) : (
               <div className="flex flex-col items-center gap-4 text-nav-muted">

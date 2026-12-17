@@ -506,7 +506,7 @@ function ImageDrop({
       }`}
     >
       {imageUrl ? (
-        <img src={src ?? undefined} alt="" className="h-20 w-16 shrink-0 rounded-md object-cover" />
+        <img src={src ?? undefined} alt="" loading="lazy" decoding="async" className="h-20 w-16 shrink-0 rounded-md object-cover" />
       ) : (
         <div className="flex h-20 w-16 shrink-0 items-center justify-center rounded-md bg-muted">
           <ImagePlus className="h-5 w-5 text-muted-foreground" />

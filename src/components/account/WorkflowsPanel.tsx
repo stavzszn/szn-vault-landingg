@@ -16,6 +16,7 @@ import datasetGrid from "@/assets/wf-dataset-grid.png.asset.json";
 import gallery1 from "@/assets/gallery-1.png";
 import gallery2 from "@/assets/gallery-2.png";
 import gallery3 from "@/assets/gallery-3.png";
+import { DeferredImage, DeferredVideo } from "@/components/DeferredMedia";
 
 type Cover =
   | { kind: "image"; src: string }
@@ -40,13 +41,12 @@ function Compare({ before, after, name }: { before: string; after: string; name:
   const [pos, setPos] = useState(50);
   return (
     <div className="absolute inset-0">
-      <img src={after} alt={`${name} after`} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-      <img
+      <DeferredImage src={after} alt={`${name} after`} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+      <DeferredImage
         src={before}
         alt={`${name} before`}
         className="absolute inset-0 h-full w-full object-cover"
         style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
-        loading="lazy"
       />
       <div className="pointer-events-none absolute inset-y-0 w-px bg-foreground/80" style={{ left: `${pos}%` }}>
         <span className="absolute top-1/2 left-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-foreground text-background shadow-lg">
@@ -71,8 +71,8 @@ function Compare({ before, after, name }: { before: string; after: string; name:
 function CoverMedia({ cover, name }: { cover: Cover; name: string }) {
   if (cover.kind === "compare") return <Compare before={cover.before} after={cover.after} name={name} />;
   if (cover.kind === "video")
-    return <video src={cover.src} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />;
-  return <img src={cover.src} alt={name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />;
+    return <DeferredVideo src={cover.src} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />;
+  return <DeferredImage src={cover.src} alt={name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />;
 }
 
 

@@ -1,4 +1,5 @@
 import { contentItems } from "@/lib/content-items";
+import { DeferredImage } from "@/components/DeferredMedia";
 
 const heroPhotos = contentItems.filter((item) => item.kind === "photo");
 import { CHECKOUT_URL } from "./Pricing";
@@ -57,11 +58,14 @@ export function Hero() {
 
         <div className="hero-photo-fan animate-rise mt-16 flex items-end justify-center [animation-delay:550ms] sm:mt-20">
           {fan.map((card, i) => card.photo ? (
-            <img
+            <DeferredImage
               key={i}
               src={card.photo.src}
               alt={card.photo.alt}
-              loading="lazy"
+              width={1088}
+              height={1920}
+              eager={i < 3}
+              fetchPriority={i === 2 ? "high" : "auto"}
               draggable={false}
               className={`${card.rotate} ${card.lift} -mx-3 aspect-[3/4] w-28 rounded-2xl border border-nav-border object-cover shadow-soft transition-transform duration-300 hover:z-10 hover:rotate-0 hover:scale-105 sm:-mx-4 sm:w-44 lg:w-52 ${i > 2 ? "hidden sm:block" : ""}`}
             />

@@ -3,6 +3,7 @@ import c1 from "@/assets/carousel-section/carousel-01.png.asset.json";
 import c2 from "@/assets/carousel-section/carousel-02.png.asset.json";
 import c3 from "@/assets/carousel-section/carousel-03.png.asset.json";
 import c4 from "@/assets/carousel-section/carousel-04.png.asset.json";
+import { DeferredImage } from "@/components/DeferredMedia";
 
 const slides = [
   {
@@ -45,10 +46,11 @@ export function CarouselSection() {
       <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {slides.map((slide) => (
           <figure key={slide.label} className="min-w-0">
-            <img
+            <DeferredImage
               src={slide.src}
               alt={slide.alt}
-              loading="lazy"
+              width={1088}
+              height={1920}
               draggable={false}
               className="aspect-[9/16] w-full rounded-2xl border border-nav-border object-cover"
             />

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import sourceAsset from "@/assets/character-comparison/character-source.mp4.asset.json";
 import resultAsset from "@/assets/character-comparison/character-result.mp4.asset.json";
 import { Section } from "./Primitives";
+import { DeferredVideo } from "@/components/DeferredMedia";
 
 const sourceClip = sourceAsset.url;
 const resultClip = resultAsset.url;
@@ -56,8 +57,8 @@ export function CharacterSection() {
         <div className="mx-auto flex w-full max-w-[440px] items-start gap-3">
           <div className="min-w-0 flex-1">
             <div className="relative aspect-[9/16] overflow-hidden rounded-lg border border-nav-muted bg-nav-pill">
-              <video ref={result} src={resultClip} autoPlay loop muted playsInline preload="metadata" aria-label="AI character result" className="absolute inset-0 h-full w-full object-contain" />
-              <video ref={source} src={sourceClip} autoPlay loop muted playsInline preload="metadata" aria-label="Original source clip" onTimeUpdate={synchronize} onSeeked={synchronize} className="absolute inset-0 h-full w-full object-contain" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }} />
+              <DeferredVideo ref={result} src={resultClip} autoPlay={playing} loop muted playsInline preload="metadata" aria-label="AI character result" className="absolute inset-0 h-full w-full object-contain" />
+              <DeferredVideo ref={source} src={sourceClip} autoPlay={playing} loop muted playsInline preload="metadata" aria-label="Original source clip" onTimeUpdate={synchronize} onSeeked={synchronize} className="absolute inset-0 h-full w-full object-contain" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }} />
               <span className="pointer-events-none absolute left-3 top-3 rounded bg-nav/80 px-2 py-1 text-[10px] font-semibold text-nav-foreground">Source clip</span>
               <span className="pointer-events-none absolute right-3 top-3 rounded bg-nav/80 px-2 py-1 text-[10px] font-semibold text-nav-foreground">AI result</span>
               <div className="pointer-events-none absolute bottom-0 top-0 w-px bg-nav-foreground" style={{ left: `${position}%` }}>
@@ -74,7 +75,7 @@ export function CharacterSection() {
           <div className="flex w-16 shrink-0 flex-col gap-3 sm:w-20">
             {[{ src: sourceClip, label: "Source", value: 100 }, { src: resultClip, label: "Result", value: 0 }].map((clip) => (
               <Button key={clip.label} variant="ghost" onClick={() => setPosition(clip.value)} aria-label={`Show ${clip.label.toLowerCase()} clip`} className="relative h-auto w-full overflow-hidden rounded-lg border border-nav-border p-0 hover:border-nav-foreground">
-                <video src={clip.src} muted playsInline preload="metadata" className="aspect-[9/16] w-full object-contain" />
+                <DeferredVideo src={clip.src} muted playsInline preload="metadata" className="aspect-[9/16] w-full object-contain" />
                 <span className="absolute bottom-0 left-0 right-0 bg-nav/80 py-1 text-[10px] text-nav-foreground">{clip.label}</span>
               </Button>
             ))}

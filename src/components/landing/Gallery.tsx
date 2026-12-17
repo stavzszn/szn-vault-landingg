@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { landingArchivePhotos } from "@/lib/landing-archive-photos";
+import { DeferredImage } from "@/components/DeferredMedia";
 
 function Row({ photos, reverse = false }: { photos: typeof landingArchivePhotos; reverse?: boolean }) {
   const doubled = [...photos, ...photos];
@@ -8,12 +9,13 @@ function Row({ photos, reverse = false }: { photos: typeof landingArchivePhotos;
     <div className="flex overflow-hidden">
       <div className={`flex w-max shrink-0 gap-4 pr-4 ${reverse ? "animate-marquee-reverse" : "animate-marquee"}`}>
         {doubled.map((p, i) => (
-          <img
+          <DeferredImage
             key={i}
             src={p.src}
             alt={i < photos.length ? p.alt : ""}
             aria-hidden={i >= photos.length}
-            loading="lazy"
+            width={1088}
+            height={1920}
             draggable={false}
             className="h-[260px] w-[190px] shrink-0 rounded-2xl border border-nav-border object-cover sm:h-[380px] sm:w-[270px]"
           />

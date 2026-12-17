@@ -73,6 +73,8 @@ export function Testimonials() {
                 <img
                   src={r.src}
                   alt={r.alt}
+                  loading="lazy"
+                  decoding="async"
                   draggable={false}
                   className="h-full w-full object-cover"
                 />

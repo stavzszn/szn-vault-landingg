@@ -107,6 +107,7 @@ export function AuthPanel({ initialMode = "signin", afterAuth }: { initialMode?:
             <img
               src="/logo.png"
               alt="SZNVAULT logo"
+              decoding="async"
               className={cn("mx-auto mb-3 h-12 w-12 object-contain", enter, "zoom-in-90 duration-500 delay-100")}
             />
             <p className={cn("mb-6 text-center text-sm font-extrabold tracking-[0.18em]", enter, "duration-700 delay-200")}>SZNVAULT</p>
@@ -159,7 +160,7 @@ export function AuthPanel({ initialMode = "signin", afterAuth }: { initialMode?:
           </form>
         </div>
         <div className={cn("relative hidden bg-nav lg:block", enter, "duration-1000 delay-200")} aria-hidden="true">
-          <img src={artwork.url} alt="" className="auth-dots absolute inset-0 h-full w-full object-cover animate-auth-drift" />
+          <img src={artwork.url} alt="" decoding="async" className="auth-dots absolute inset-0 h-full w-full object-cover animate-auth-drift" />
         </div>
       </div>
     </div>

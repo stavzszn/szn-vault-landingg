@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { promptsQuery } from "@/lib/dashboard-content";
 import { PageHeader } from "@/components/account/PageHeader";
+import { DeferredImage } from "@/components/DeferredMedia";
 import { Check, Copy, Search } from "lucide-react";
 
 
@@ -89,10 +90,9 @@ export function PromptLibraryPanel() {
             >
               <div className="flex items-center justify-center sm:border-r sm:border-border sm:p-4">
                 {p.image_src ? (
-                  <img
+                  <DeferredImage
                     src={p.image_src}
                     alt={p.category}
-                    loading="lazy"
                     className="mx-auto aspect-[3/4] w-full max-w-[253px] rounded-xl object-cover"
                   />
                 ) : (
