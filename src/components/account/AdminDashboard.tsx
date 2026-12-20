@@ -894,7 +894,15 @@ function AccessAdmin() {
     setBusy(true);
     try {
       const result = await grantManualAccess({ data: { email: email.trim(), sendEmail: send } });
-      setNotice(result.granted ? (result.emailed ? "Access granted and email sent." : "Access granted.") : "This email already has active access.");
+      setNotice(
+        !result.granted
+          ? "This email already has active access."
+          : result.emailed
+            ? "Access granted and email sent."
+            : result.emailSkipped
+              ? "Access granted. No email was sent because nobody has confirmed an account with this address yet."
+              : "Access granted.",
+      );
       if (result.granted) setEmail("");
       queryClient.invalidateQueries({ queryKey: ["licenses"] });
     } catch (e) {

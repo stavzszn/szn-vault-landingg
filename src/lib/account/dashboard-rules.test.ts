@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { canOpenAdminArea, canOpenDashboardTab } from "./dashboard-rules";
+import { canOpenAdminArea, canOpenDashboardTab, shouldSendAccessEmail } from "./dashboard-rules";
 
 test("a purchaser can open the course", () => {
   assert.equal(canOpenDashboardTab("course", true), true);
@@ -24,4 +24,11 @@ test("an ordinary user cannot open the admin area", () => {
 
 test("a missing role cannot open the admin area", () => {
   assert.equal(canOpenAdminArea(null), false);
+});
+
+test("a manual access email is sent only to an address with a confirmed account", () => {
+  assert.equal(shouldSendAccessEmail({ granted: true, requested: true, recipientHasConfirmedAccount: true }), true);
+  assert.equal(shouldSendAccessEmail({ granted: true, requested: true, recipientHasConfirmedAccount: false }), false);
+  assert.equal(shouldSendAccessEmail({ granted: true, requested: false, recipientHasConfirmedAccount: true }), false);
+  assert.equal(shouldSendAccessEmail({ granted: false, requested: true, recipientHasConfirmedAccount: true }), false);
 });

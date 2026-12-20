@@ -45,3 +45,17 @@ export async function sendAccessEmail(email: string, purchaseId: string) {
   const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
   return sendTemplateEmail("access-granted", email, { templateData: {}, idempotencyKey: `access-granted-${purchaseId}` });
 }
+
+/** Whether this address belongs to an account whose owner confirmed it on the site. */
+export async function hasConfirmedAccount(email: string): Promise<boolean> {
+  const wanted = email.trim().toLowerCase();
+  const perPage = 1000;
+  for (let page = 1; page <= 50; page++) {
+    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage });
+    if (error) throw error;
+    const match = data.users.find((u) => u.email?.toLowerCase() === wanted);
+    if (match) return Boolean(match.email_confirmed_at);
+    if (data.users.length < perPage) return false;
+  }
+  return false;
+}
