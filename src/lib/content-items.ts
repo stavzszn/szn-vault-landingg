@@ -17,6 +17,11 @@ import p16 from "@/assets/content-archive/character-16.png.asset.json";
 import p17 from "@/assets/content-archive/character-17.png.asset.json";
 import p18 from "@/assets/content-archive/character-18.png.asset.json";
 import p19 from "@/assets/content-archive/character-19.png.asset.json";
+import p20 from "@/assets/content-archive/character-20.png.asset.json";
+import p21 from "@/assets/content-archive/character-21.png.asset.json";
+import p22 from "@/assets/content-archive/character-22.png.asset.json";
+import p23 from "@/assets/content-archive/character-23.png.asset.json";
+import p24 from "@/assets/content-archive/character-24.png.asset.json";
 import v1 from "@/assets/content-archive/clip-01.mp4.asset.json";
 import v2 from "@/assets/content-archive/clip-02.mp4.asset.json";
 import v3 from "@/assets/content-archive/clip-03.mp4.asset.json";
@@ -54,4 +59,9 @@ export const contentItems: ContentItem[] = [
   { kind: "photo", src: p17.url, alt: "AI character with blonde and pink hair on a night balcony above the city" },
   { kind: "photo", src: p18.url, alt: "AI character in a black fur hood lighting a cigarette in a stairwell" },
   { kind: "photo", src: p19.url, alt: "AI character in a light blue beanie holding an ice cream cone on a city street" },
+  { kind: "photo", src: p20.url, alt: "AI character in a white hoodie leaning against weathered concrete at night" },
+  { kind: "photo", src: p21.url, alt: "AI character in a patterned white beanie taking a mirror selfie with a pink phone" },
+  { kind: "photo", src: p22.url, alt: "AI character in a pink tracksuit posing in a car at night" },
+  { kind: "photo", src: p23.url, alt: "AI character in a white hoodie making a playful expression beside weathered concrete" },
+  { kind: "photo", src: p24.url, alt: "AI character with long purple hair standing on a palm-lined beach at night" },
 ];
